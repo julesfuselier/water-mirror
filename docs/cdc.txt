@@ -1,0 +1,1140 @@
+CAHIER DES CHARGES FONCTIONNEL
+ET TECHNIQUE — WATER MIRROR
+(PHASE PILOTE)
+1. Contexte et présentation du projet
+Water Mirror est un dispositif connecté (IoT) conçu pour réduire la consommation d’eau et
+d’énergie sous la douche. Installé directement au niveau du mitigeur, le boîtier mesure en
+temps réel le débit d’eau, la température et la durée de la douche.
+
+Plutôt que de restreindre le confort ou d’afficher uniquement des statistiques brutes, la
+solution repose sur deux leviers complémentaires :
+
+   ●​ Un retour visuel immédiat sous la douche : un écran intégré affiche la
+      consommation en direct (litres, température, durée, repères visuels) pour provoquer
+      une prise de conscience instantanée.
+   ●​ Une expérience numérique gamifiée : les données sont transmises vers une
+      plateforme web accessible sur smartphone, intégrant un système d’avatar évolutif,
+      des défis, des classements et un suivi des économies réalisées (eau, énergie,
+      budget).
+
+Après le développement d’une première série de 5 prototypes fonctionnels lors d’un
+semestre d’échange à Shanghai (UTSEUS) et l’accompagnement au sein de l’Université de
+Technologie de Troyes (UTT), le projet entre dans une phase de déploiement pilote en
+conditions réelles.
+
+
+2. Objectifs du pilote terrain (15 unités)
+L’objectif de cette phase est de déployer 15 boîtiers opérationnels à Troyes et dans ses
+environs auprès de quatre typologies d’utilisateurs (particuliers, internats/résidences
+étudiantes, hôtels et auberges) afin de :
+
+   ●​ Mesurer l’impact réel : quantifier la baisse moyenne de consommation d’eau (en
+      litres) et d’énergie (en kWh) par douche sur une période de test définie.
+   ●​ Valider l’engagement dans le temps : évaluer l’intérêt porté à l’écran embarqué et
+      à la plateforme web (taux d’utilisation de la gamification, évolution de l’avatar,
+      participation aux défis) après plusieurs semaines d’usage.
+   ●​ Éprouver la fiabilité technique : tester la stabilité de la remontée des données Wi-
+      Fi, l’autonomie énergétique et la robustesse du système en environnement réel.
+   ●​ Recueillir des retours utilisateurs et B2B : identifier les améliorations
+      ergonomiques et fonctionnelles prioritaires avant l’industrialisation du produit.
+3. Périmètre du présent cahier des charges
+Ce document définit l’ensemble des spécifications logicielles et fonctionnelles nécessaires
+au fonctionnement du pilote (hors conception mécanique du boîtier) :
+
+   ●​ Logiciel embarqué (ESP32) : acquisition des capteurs, gestion des sessions de
+      douche, affichage sur l’écran intégré, stockage local et transmission des données.
+   ●​ Backend et base de données : réception sécurisée des mesures, traitement des
+      règles métier, calculs d’économies et moteur de gamification.
+   ●​ Plateforme Web (Web App mobile-first) : interfaces dédiées aux utilisateurs finaux,
+      aux gestionnaires d’établissements (hôtels, auberges, internats) et à l’équipe projet
+      (supervision des 15 boîtiers).
+
+
+
+
+4. Architecture multi-boîtiers, connexion et contraintes
+techniques
+4.1. Principe d'architecture centralisée (1 plateforme pour 15 boîtiers)
+
+La solution repose sur une application web unique et une base de données centralisée
+capables de gérer simultanément l'ensemble des 15 boîtiers déployés sur différents sites
+géographiques (logements particuliers, internats, hôtels, auberges).
+
+Chaque boîtier est enregistré en base de données avec :
+
+   ●​ Un identifiant matériel unique (device_id) : de WM-01 à WM-15.
+   ●​ Une clé de sécurité (api_token) : jeton unique enregistré dans la mémoire de
+      l'ESP32 permettant d'authentifier ses envois vers le serveur et d'empêcher toute
+      injection de fausses données.
+   ●​ Un mode de fonctionnement attribué : PARTICULIER, INTERNAT ou HOTEL,
+      configurable à distance depuis l'interface Super-Admin.
+   ●​ Un QR code unique gravé ou collé sur le boîtier : pointant directement vers l'URL
+      d'accès du boîtier (ex. [https://app.watermirror.fr/d/WM-04](https://
+       app.watermirror.fr/d/WM-04)).
+
+4.2. Parcours de connexion et d'appairage (Boîtier ↔ Wi-Fi ↔ Utilisateur)
+
+Pour permettre une installation rapide sur n'importe quel site sans recompiler le code de
+l'ESP32, l'appairage s'effectue en deux étapes :
+
+   1.​ Configuration réseau du boîtier (Wi-Fi Provisioning) :
+         ○​ Au premier allumage (ou sur appui long de 5 secondes sur le bouton
+             physique), l'ESP32 bascule en mode point d'accès local et crée un réseau
+             Wi-Fi temporaire (WaterMirror-Setup-WM04).
+          ○​ L'installateur ou l'utilisateur s'y connecte depuis son smartphone : une page
+             locale s'ouvre automatiquement (Captive Portal), affiche les réseaux Wi-Fi
+             disponibles à proximité et permet d'enregistrer le nom du réseau (SSID) et le
+             mot de passe en mémoire non volatile (NVS) de l'ESP32.
+   2.​ Association du boîtier à un compte ou un lieu :
+          ○​ En mode Particulier : l'utilisateur crée son compte sur le site, scanne le QR
+             code du boîtier (ou saisit son code d'appairage à 6 caractères) pour rattacher
+             WM-XX à son foyer, puis crée les profils des membres de la famille.
+           ○​ En mode Internat : le boîtier est pré-associé à une chambre (Chambre
+              204). L'étudiant scanne le QR code et choisit simplement un pseudo + code
+              PIN à 4 chiffres pour activer son suivi.
+           ○​ En mode Hôtel / Auberge : aucune association nominative n'est requise. Le
+              scan du QR code affiche directement les données de la dernière douche prise
+              sur ce boîtier et le score de l'établissement.
+
+4.3. Gestion des contraintes techniques critiques (Cas limites)
+
+Afin d'éviter tout dysfonctionnement en conditions réelles, le système intègre les
+mécanismes suivants :
+
+   ●​ Isolation stricte des données (Multi-tenancy) : Chaque requête utilisateur est
+      filtrée côté serveur par site_id et device_id. Un utilisateur ou un gérant d'hôtel
+      ne peut consulter que les données rattachées à ses propres boîtiers.
+   ●​ Changement d'occupant sans perte d'historique : Dans un hôtel ou un internat,
+      plusieurs personnes se succèdent sur un même boîtier au fil des semaines. Le
+      serveur conserve l'historique technique continu du boîtier (WM-XX) pour le
+      gestionnaire de l'établissement, tout en permettant de réinitialiser le score joueur ou
+      de rattacher un nouvel occupant sans effacer les statistiques globales du lieu.
+   ●​ Contournement des portails captifs Wi-Fi (Hôtels / Résidences) : Les
+      microcontrôleurs ESP32 ne peuvent pas valider les pages de connexion web des
+      réseaux Wi-Fi publics d'hôtels ou d'universités. Pour le pilote, les boîtiers seront
+      connectés soit à un réseau Wi-Fi privé WPA2 (box dédiée), soit à un routeur 4G de
+      poche installé dans l'établissement.
+   ●​ Coupures Wi-Fi et file d'attente hors-ligne : Si le réseau Wi-Fi est indisponible en
+      fin de douche, l'ESP32 stocke le bilan de la session dans sa mémoire Flash interne
+      (LittleFS, capacité jusqu'à 100 douches) et retente l'envoi automatiquement à la
+      connexion suivante.
+   ●​ Horodatage fiable sans horloge interne (NTP) : À chaque démarrage et lors de
+      chaque envoi, l'ESP32 synchronise son heure via serveur NTP. Si une douche est
+      enregistrée hors-ligne avant synchronisation, l'ESP32 transmet le temps écoulé
+      depuis la fin de douche (seconds_ago) afin que le serveur recalcule l'heure exacte
+      de la douche au moment de la réception.
+   ●​ Protection contre les doublons (Idempotence) : Chaque douche génère un
+      identifiant unique (session_uuid). Si l'ESP32 renvoie deux fois la même session
+      suite à une micro-coupure réseau, le serveur détecte que l'identifiant existe déjà et
+      ignore le doublon afin de ne pas fausser les compteurs.
+5. Arborescence du site web, parcours d'accès et
+charte graphique
+5.1. Adaptation de l'expérience selon le lieu d'installation
+L'architecture logicielle distingue deux réalités d'usage afin d'éviter toute friction inutile :
+
+    ●​ Usage quotidien (Particuliers, Colocations, Résidences étudiantes / Internats) :
+          ○​ Affiliation unique au boîtier : Lors de la première installation, l'utilisateur
+             scanne le QR code du boîtier (ou saisit son identifiant WM-XX) une seule fois
+             pour rattacher le dispositif à son compte. Par la suite, il accède directement à
+             son espace depuis son smartphone via une connexion classique (identifiant/
+             mot de passe ou code PIN), sans avoir à rescanner le boîtier à chaque
+             douche.
+          ○​ Double gestion des profils en foyer : Lorsqu'un boîtier est partagé par
+             plusieurs membres d'une même famille, l'utilisateur sélectionne son profil
+             directement sur le boîtier avant d'ouvrir l'eau, tout en conservant la possibilité
+             sur l'application web de réattribuer une douche a posteriori en cas d'oubli.
+    ●​ Usage court séjour (Hôtels, Auberges) :
+          ○​ Priorité à l'écran embarqué : Un client de passage sur 1 à 3 nuits ne créant
+             pas de compte, l'impact repose principalement sur le retour visuel immédiat
+             affiché sur l'écran du boîtier pendant la douche.
+          ○​ Accès web sans compte (optionnel) : Le scan du QR code affiche
+             directement une page publique éphémère avec le bilan de la douche qui vient
+             de se terminer et le score écologique global de l'établissement, sans
+             inscription. Les données détaillées sont centralisées vers le tableau de bord
+             du gérant de l'hôtel.
+
+5.2. Arborescence complète des pages de la plateforme
+La plateforme web est structurée en 4 espaces distincts accessibles depuis une même
+application responsive (mobile-first) :
+
+A. Espace Public (Vitrine & Mise en service)
+
+  Page / Route                 Rôle et contenu principal
+
+
+
+                               Présentation claire du concept Water Mirror, démonstration
+  Accueil Vitrine (/)          visuelle du fonctionnement (écran douche + suivi web),
+                               accès rapide à la connexion ou à l'activation d'un boîtier.
+
+
+
+  Guide d'installation
+  & Paramétrage (/             Tutoriel illustré étape par étape : montage sur le mitigeur,
+  install)                     connexion au réseau Wi-Fi de configuration du boîtier
+                          (WaterMirror-Setup), saisie du Wi-Fi du logement et test de
+                          première synchronisation.
+
+
+
+ Connexion &              Création de compte ou connexion classique. Intègre l'étape
+ Affiliation (/login, /   de liaison unique à un boîtier (WM-01 à WM-15) par scan de
+ register)                QR code ou saisie du code d'appairage.
+
+
+
+                          Mentions légales, politique de confidentialité, gestion du
+ Informations légales
+                          consentement et suppression des données (conformité
+ (/legal)
+                          RGPD).
+
+
+
+B. Espace Utilisateur (Particuliers & Résidences étudiantes)
+
+ Page / Route               Rôle et contenu principal
+
+
+
+                            Vue principale : bilan de la dernière douche (litres, durée,
+ Tableau de bord
+                            température), graphiques d'évolution (jour / semaine /
+ (Dashboard) (/app/
+                            mois), nombre total de douches, jauge d'objectif
+ dashboard)
+                            écologique et encart pédagogique « Le saviez-vous ? ».
+
+
+
+                            Espace gamifié centré sur l'avatar interactif évolutif
+                            (réactions dynamiques selon les performances),
+ Compagnon & Défis (/
+                            compteur de séries (streaks), solde de points (Water
+ app/companion)
+                            Coins), quêtes en cours et personnalisation de l'avatar/
+                            décor.
+
+
+
+                            Gestion des membres rattachés au boîtier (ajout/
+                            suppression de profils, choix du mode Adulte ou Enfant),
+ Foyer & Classement (/
+                            classement interne équitable et outil de réattribution
+ app/family)
+                            d'une douche si le profil n'a pas été sélectionné sur le
+                            boîtier.
+
+
+
+                            Bilan cumulé depuis l'installation : litres d'eau préservés,
+ Impact Global (/app/
+                            kWh d'énergie économisés, équivalent en euros (€) et
+ impact)
+                            traductions visuelles concrètes.
+                              État technique du boîtier affilié (numéro WM-XX, dernière
+ Mon Boîtier & Avis           synchronisation, niveau de batterie, qualité Wi-Fi),
+ Pilote (/app/device)         formulaire rapide pour donner son avis ou signaler un bug
+                              durant le pilote.
+
+
+
+C. Espace Passage Hôtel / Auberge (Sans inscription)
+
+ Page / Route                  Rôle et contenu principal
+
+
+
+                               Page mobile immédiate ouverte via QR code : affichage
+ Bilan Instantané
+                               du volume et de la durée de la dernière douche, badge
+ Chambre (/
+                               de réussite du défi hôtel et jauge collective des
+ guest/:device_id)
+                               économies réalisées par l'établissement.
+
+
+
+D. Espace Gestionnaire B2B (Hôtels, Auberges, Internats)
+
+ Page / Route                 Rôle et contenu principal
+
+
+
+                              Tableau de bord professionnel : nombre total de douches
+ Vue d'ensemble
+                              enregistrées, volume moyen par douche, économies
+ Établissement (/b2b/
+                              cumulées (eau, kWh, €) et export d'un bilan synthétique
+ overview)
+                              RSE.
+
+
+
+                              Détail de la consommation par boîtier/chambre,
+ Suivi par Chambre /          identification des anomalies (ex. douche anormalement
+ Étage (/b2b/rooms)           longue ou fuite) et classement par étage (pour les
+                              internats).
+
+
+
+E. Espace Super-Admin (Équipe Water Mirror)
+
+ Page / Route                  Rôle et contenu principal
+
+
+
+                               Tableau de contrôle en temps réel des 15 boîtiers :
+ Supervision de la flotte      statut en ligne/hors-ligne, date de dernière donnée
+ (15 unités) (/admin/fleet)    reçue, niveau de batterie, signal Wi-Fi et sélecteur de
+                               mode (PARTICULIER, INTERNAT, HOTEL).
+                                 Interface permettant à l'équipe Water Mirror de créer en
+ Gestion des accès B2B           un clic les comptes partenaires (gérants d'hôtels ou
+ (/admin/accounts)               d'internats), d'y rattacher leurs boîtiers et de générer
+                                 leurs identifiants de connexion.
+
+
+
+                                 Téléchargement complet des données brutes
+ Export des données du
+                                 anonymisées au format CSV/Excel pour l'analyse
+ pilote (/admin/export)
+                                 statistique du pilote et les dossiers de financement.
+
+
+
+5.3. Charte graphique et identité visuelle bi-mode
+Pour garantir un rendu professionnel tout en conservant une dimension engageante, la
+plateforme s'appuie sur une architecture visuelle à deux habillages :
+
+   ●​ Identité chromatique principale : Dominante bleu roi profond et bleu nuit
+      (#0A192F / #0D47A1) relevée par des accents bleu cyan lumineux (#00C4FF) et
+      blanc pur, offrant un contraste élevé, lisible et technologique.
+   ●​ Interface Mode Pro / Adulte & B2B (par défaut pour les gestionnaires et
+      parents) : Design sobre, structuré et moderne. Mise en page aérée par cartes
+      sombres/bleu profond, typographie sans-serif nette, graphiques épurés et priorité
+      donnée aux indicateurs chiffrés (litres, kWh, euros).
+   ●​ Interface Mode Ludique / Enfant (activable par profil en un clic) : Basculement
+      dynamique vers un thème plus vivant et expressif. L'avatar interactif occupe le centre
+      de l'écran avec des animations fluides, une palette enrichie de touches turquoise,
+      vert émeraude et ambre, des bulles de dialogue personnalisées et des récompenses
+      visuelles.
+
+
+
+6. Spécifications fonctionnelles détaillées, moteur de
+calcul et synchronisation Web ↔ Boîtier
+6.1. Audit de l'existant (V1) et exigence de fiabilité fonctionnelle
+Une première base applicative (V1) a été initiée lors de la phase de prototypage à Shanghai.
+Dans le cadre de cette refonte pilote, le prestataire ou développeur devra auditer cet existant
+(et reconstruire l'architecture backend/frontend si nécessaire) avec une exigence stricte :
+aucune donnée, jauge, statistique ou évolution visuelle ne doit être simulée ou codée
+en dur. Chaque élément affiché à l'écran doit être calculé dynamiquement à partir des
+sessions réellement enregistrées en base de données.
+
+6.2. Moteur de calcul des économies et objectifs personnalisables
+A. Formules de calcul de référence (Eau, Énergie, Budget)
+Afin de fournir des indicateurs fiables et transparents, le serveur applique les formules
+physiques suivantes à chaque douche enregistrée (avec constantes paramétrables côté
+administration) :
+                                                                    ◦
+   ●​ Volume de référence par défaut : 𝑉réf = 70L à 𝑇réf = 38 C (fourchette moyenne
+      constatée en France : 60 à 80 L par douche).
+   ●​ Énergie thermique consommée (en kWh) :​
+
+                  ●​ 𝐸douche = 𝑉litres × 0, 001163 × max (0, 𝑇moy − 𝑇eau_froide)
+                               ◦                                                   ◦
+   ●​ (avec 0, 001163kWh/L/ C la capacité thermique de l'eau et 𝑇eau_froide = 13 C par
+      défaut).
+   ●​ Coût total d'une douche (en €) :​
+
+                      ●​ Coûtdouche = (𝑉litres × 𝑃eau) + (𝐸douche × 𝑃énergie)
+   ●​ (avec par défaut 𝑃eau = 0, 0045€/L incluant eau potable et assainissement, et
+       𝑃énergie = 0, 25€/kWh utile pour un chauffe-eau électrique, soit 0,82 € pour une
+      douche de référence de 70 L à 38 °C).
+   ●​ Économies réalisées : Calculées par différence entre le coût/volume de référence
+      et la consommation réelle de la session (∆𝑉, ∆𝐸, ∆€). Les économies cumulées sont
+      affichées sur le tableau de bord et projetées sur 12 mois.
+
+B. Objectifs personnalisables et évolutions futures
+   ●​ Objectifs sur mesure (V1 Pilote) : Chaque utilisateur (ou le responsable du foyer)
+      peut définir ses propres seuils cibles depuis l'application web : volume maximal par
+      douche (ex. 35 L), durée cible (ex. 4 min) ou température maximale (ex. 37 °C).
+      Ces objectifs sont synchronisés avec le boîtier pour adapter les seuils de couleur de
+      l'écran sous la douche.
+   ●​ Évolution matérielle envisagée (Hors périmètre pilote V1 — Génération 2) :
+      L'intégration d'un mécanisme physique de limitation ou de coupure automatique du
+      débit (électrovanne commandée par l'utilisateur en cas de dépassement d'objectif)
+      est identifiée comme une piste d'évolution matérielle pour une version ultérieure (V2),
+      sous réserve de validation ergonomique et sécuritaire. En V1, le système repose
+      exclusivement sur l'alerte visuelle et sonore/lumineuse non intrusive.
+
+6.3. Mécaniques de gamification et comportement de l'avatar
+Pour maintenir l'engagement sur la durée sans complexifier inutilement la plateforme, la
+gamification se concentre sur quatre mécaniques éprouvées liées directement aux
+habitudes réelles (les mini-jeux autonomes de type quiz ou jeux d'adresse déconnectés de
+la douche sont volontairement écartés pour le pilote) :
+
+   1.​ Avatar central évolutif (Personnage « Goutte d'eau ») :
+          ○​ Intégration d'une mascotte vectorielle animée (format Lottie ou Rive)
+              réagissant dynamiquement selon la moyenne glissante des 3 dernières
+              douches de l'utilisateur par rapport à son objectif :
+                 ■​ État 1 — Rayonnante & Énergique : objectif respecté sur les
+                     dernières sessions (animation vive, posture dynamique, teinte bleu
+                     cyan lumineux).
+                 ■​ État 2 — Équilibrée : consommation proche de l'objectif ($\pm
+                     10\text{ \%}$).
+                  ■​ État 3 — Fatiguée / Assoiffée : dépassements répétés de l'objectif
+                       (animation ralentie, goutte rétrécie ou essoufflée, accompagnée d'un
+                       message d'encouragement bienveillant).
+          ○​ Commentaires contextuels : Après chaque douche, l'avatar affiche une
+              bulle de dialogue générée dynamiquement à partir des métriques réelles (ex.
+              « Bravo, 29 L utilisés ! C'est 12 L de moins que ta moyenne de la semaine »).
+   2.​ Système d'expérience (XP), Niveaux et Boutique d'accessoires :
+          ○​ Chaque douche sous l'objectif rapporte des points d'expérience (XP) et de la
+              monnaie virtuelle (Water Coins), proportionnels au pourcentage d'économie
+              réalisé.
+          ○​ Personnalisation légère (adaptée au Mode Ludique / Enfant) : Les points
+              accumulés permettent de débloquer des accessoires cosmétiques simples
+              pour l'avatar (lunettes, chapeau, arrière-plan marin, effets de bulles) afin de
+              récompenser la régularité sans nécessiter de logique de jeu complexe.
+   3.​ Séries (Streaks / Flammes ou Gouttes consécutives) :
+          ○​ Incrémentation d'un compteur de régularité à chaque douche consécutive
+              respectant l'objectif (ou à chaque journée avec suivi validé). Une tolérance de
+              24 h sans douche est intégrée afin de ne pas pénaliser un utilisateur absent
+              le week-end.
+   4.​ Classement interne équitable (Foyer / Internat) :
+          ○​ Classement entre les membres d'un même foyer ou entre chambres/étages
+              d'un internat basé sur le taux moyen d'économie par rapport à l'objectif
+              individuel et la longueur de la série en cours.
+
+6.4. Synchronisation bidirectionnelle Web ↔ Boîtier (Profils et
+paramètres)
+Lorsqu'un utilisateur ajoute, modifie ou supprime un profil membre sur le site web (ou
+modifie son objectif de litres), cette modification doit être répercutée sur l'écran physique du
+boîtier dans la salle de bain. La communication bidirectionnelle fonctionne selon le protocole
+suivant :
+
+   1.​ Modification côté Web : Toute création/modification de profil (profile_id, prénom,
+       objectif_litres) ou changement de mode (PARTICULIER / INTERNAT / HOTEL)
+       incrémente un numéro de version de configuration (config_version) associé au
+       boîtier WM-XX en base de données.
+   2.​ Synchronisation lors des échanges ESP32 :
+           ○​ À chaque fin de douche (lors de l'envoi POST /api/v1/sessions) ainsi qu'à
+               chaque réveil réseau planifié, le serveur retourne dans sa réponse JSON le
+               champ config_version actuel.
+           ○​ Si le numéro de version du serveur est supérieur à celui stocké dans l'ESP32,
+               le boîtier appelle immédiatement l'endpoint GET /api/v1/devices/{device_id}/
+               config.
+           ○​ Le serveur renvoie la liste à jour des profils (maximum 6 profils par boîtier
+               pour garantir une navigation rapide au bouton physique) et les seuils de
+               couleur associés.
+   3.​ Mise à jour locale sur le boîtier : L'ESP32 enregistre cette nouvelle configuration
+       dans sa mémoire flash non volatile (NVS). Dès la douche suivante, les nouveaux
+       prénoms apparaissent directement sur l'écran TFT du boîtier, même en cas de
+       coupure Wi-Fi ultérieure.
+
+6.5. Modèle de données et règles de conservation
+Le backend s'appuie sur une base de données relationnelle structurée autour de 5 entités
+principales :
+
+   ●​ sites : établissements ou foyers (site_id, nom, type, tarif_eau, tarif_kwh).
+   ●​ devices : les 15 boîtiers (device_id, api_token_hash, site_id, mode, config_version,
+      last_seen_at, battery_pct, wifi_rssi).
+   ●​ profiles : utilisateurs rattachés à un boîtier ou un site (profile_id, device_id,
+      nom_affiche, role, interface_mode, target_liters, xp, coins, streak_count,
+      avatar_items).
+   ●​ shower_sessions : historique des douches (session_uuid, device_id, profile_id,
+      started_at, duration_sec, volume_liters, avg_temp_c, max_temp_c, saved_liters,
+      saved_kwh, saved_eur).
+   ●​ feedbacks : retours utilisateurs et signalements techniques (feedback_id, device_id,
+      profile_id, rating, category, comment, created_at).
+
+Politique de conservation : Les données sont hébergées sur un serveur sécurisé en Union
+Européenne, conservées pendant 24 mois pour l'analyse statistique du pilote et
+supprimables à tout moment sur demande de l'utilisateur.
+
+
+
+7. Spécifications du logiciel embarqué (ESP32),
+interface écran et énergie
+7.1. Architecture du firmware et configuration dynamique sans re-
+téléversement
+Le microcontrôleur ESP32 exécute un programme unique et modulaire capable d'adapter
+son comportement et son affichage à distance sans intervention physique sur le boîtier :
+
+   ●​ Séparation stricte entre le programme et les paramètres : Les différents écrans
+      graphiques et logiques de mesure sont embarqués dans le firmware initial. Les
+      paramètres variables (mode du boîtier, thème d'affichage actif, liste des profils
+      et prénoms, seuils d'alerte en litres/température) sont stockés dans la mémoire
+      flash non volatile (NVS) sous forme de fichier de configuration léger.
+   ●​ Mise à jour automatique des paramètres : Dès qu'une modification est effectuée
+      sur la plateforme web (ajout d'un membre du foyer, changement d'objectif ou bascule
+      d'interface), le boîtier récupère la nouvelle configuration JSON via Wi-Fi lors de sa
+      synchronisation et met à jour son écran immédiatement.
+   ●​ Mise à jour logicielle à distance (OTA — Over-The-Air) : Pour permettre l'ajout de
+      nouveaux thèmes visuels ou de correctifs logiciels durant le pilote sans récupérer
+      physiquement les 15 boîtiers, le firmware intègre un module de mise à jour sécurisée
+      (HTTPS OTA) déclenchable par lot depuis l'interface Super-Admin.
+
+7.2. Spécifications de l'écran intégré (UI/UX sous la douche)
+L'interface de l'écran TFT couleur est optimisée pour une lecture instantanée en
+environnement humide (contraste élevé, polices épaisses, pictogrammes simples) et
+fonctionne selon une machine à états en 4 phases :
+
+   1.​ État 0 — Veille profonde (Débit nul) : Écran éteint afin de préserver la batterie.
+       Réveil en moins de 0,5 seconde dès la détection d'un écoulement d'eau ou d'un
+       appui sur le bouton physique.
+   2.​ État 1 — Sélection du profil (3 secondes au réveil — Mode Foyer uniquement) :
+       Affichage du profil actif en grand au centre de l'écran. Un appui court sur le bouton
+       physique fait défiler les membres du foyer (Profil 1, Profil 2, Invité). Sans action
+       pendant 3 secondes, le profil affiché est automatiquement validé. (En mode Hôtel/
+       Auberge, cette étape est ignorée pour un démarrage immédiat).
+   3.​ État 2 — Douche en cours (Rafraîchissement toutes les 0,5 s) : L'utilisateur ou le
+       gestionnaire choisit depuis le site web l'un des deux thèmes d'affichage suivants :
+
+
+ Thème               Cible               Éléments affichés en temps réel pendant la
+ d'affichage         privilégiée         douche
+
+
+
+                                         • Volume consommé en grand au centre
+                                         (18,4 L)
+
+
+
+
+                     Adultes,
+ Thème A :                               • Température (37°C) et durée (02:45) en
+                     résidences
+ Interface                               haut
+                     étudiantes,
+ « Clean /
+                     hôtels et
+ Épurée »
+                     auberges.
+
+
+                                         • Barre de progression circulaire ou
+                                         horizontale changeant progressivement de
+                                         couleur selon le seuil cible (Bleu/Vert →
+                                         Orange → Rouge).
+                                          • Scène visuelle animée (Aquarium /
+                                          Réserve d'eau) : un personnage (goutte d'eau
+                                          ou poisson) évolue dans un bassin dont le
+                                          niveau d'eau baisse au fur et à mesure que le
+                                          volume cible est consommé. Si l'utilisateur
+                     Enfants,             dépasse l'objectif, le bassin se vide et le
+ Thème B :                                personnage manifeste un signal d'alerte visuel
+                     familles et
+ Interface                                amusant ; s'il termine avant, le personnage
+                     utilisateurs
+ « Gamifiée /                             célèbre la réussite.
+                     souhaitant un
+ Aquarium »
+                     retour ludique.
+
+
+
+
+                                          • Affichage secondaire discret des litres
+                                          restants et de la température.
+
+
+
+   4.​ ​
+       État 3 — Bilan de fin de douche (Affiché pendant 30 secondes après la
+       douche) :
+          ○​ Récapitulatif clair : volume total consommé, économie réalisée par rapport à
+              l'objectif, points gagnés et affichage d'un QR code permettant d'accéder
+              directement à l'application web.
+
+7.3. Algorithme de mesure, pause savonnage et résilience hors-ligne
+   ●​ Acquisition des capteurs :
+           ○​ Débitmètre à effet Hall : comptage des impulsions matérielles par
+              interruption (ISR) et conversion en litres selon le facteur d'étalonnage calibré
+              en banc d'essai (précision visée : $\pm 3\text{ \%}$).
+           ○​ Sonde de température NTC : échantillonnage toutes les secondes avec filtre
+              logiciel de lissage pour stabiliser la lecture et calcul de la moyenne pondérée
+              par le volume d'eau écoulé.
+   ●​ Gestion intelligente des pauses (Savonnage) : L'arrêt de l'eau ne clôture pas
+      immédiatement la session. Le boîtier passe en pause active (chronomètre figé,
+      écran maintenu allumé) pendant une durée paramétrable (par défaut 90 secondes).
+      Si l'eau est rouverte dans ce délai, le comptage reprend sur la même douche ; passé
+      ce délai, la session est clôturée et enregistrée.
+   ●​ Mémoire tampon anti-coupure (LittleFS) : Chaque bilan de douche est d'abord
+      écrit dans la mémoire flash interne de l'ESP32 avant toute tentative d'envoi Wi-Fi. En
+      cas d'indisponibilité du réseau, jusqu'à 100 sessions sont conservées en file
+      d'attente et synchronisées automatiquement dès le retour de la connexion.
+
+7.4. Gestion de l'énergie, autonomie batterie et lot R&D Micro-turbine
+A. Optimisation énergétique des 15 boîtiers pilotes (Version Batterie)
+   ●​ Architecture basse consommation : Le module Wi-Fi de l'ESP32 reste totalement
+      désactivé pendant toute la durée de la douche (économie majeure de courant). Il
+      n'est activé que pendant 3 à 5 secondes en fin de session pour transmettre le
+      JSON au serveur et vérifier les mises à jour de configuration.
+   ●​ Mode Deep Sleep automatique : Dès que l'écran de bilan (30 s) s'éteint et que
+      l'envoi Wi-Fi est confirmé, l'ESP32 bascule en sommeil profond (Deep Sleep,
+      consommation inférieure à 50 µA). Le réveil matériel s'effectue instantanément par
+      interruption sur la broche du débitmètre (dès le premier filet d'eau) ou sur appui du
+      bouton physique.
+   ●​ Surveillance batterie : Mesure de la tension batterie par pont diviseur à chaque fin
+      de douche et transmission du pourcentage restant au serveur pour déclencher une
+      alerte préventive avant décharge complète.
+
+B. Lot R&D parallèle — Auto-alimentation par micro-turbine hydraulique (Génération
+2)
+En parallèle du déploiement des 15 unités pilotes sur batterie, un banc d'essai technique est
+prévu pour valider la faisabilité d'une version 100 % autonome sans batterie
+rechargeable :
+
+   ●​ Principe étudié : Insertion d'une micro-turbine hydraulique dans le flux d'eau
+      couplée à un circuit de régulation et un élément de stockage tampon
+      (supercondensateur ou micro-accumulateur LiFePO4).
+   ●​ Points critiques à valider en laboratoire :
+         1.​ Puissance électrique réellement générée aux débits réels d'une douche
+             économique (6à9L/min).
+         2.​ Capacité du tampon énergétique à maintenir l'alimentation de l'écran TFT
+             pendant les pauses savonnage et à fournir les pics de courant nécessaires à
+             la transmission Wi-Fi une fois le robinet fermé.
+         3.​ Impact de la turbine sur la perte de charge (maintien d'une pression
+             confortable sous la douche).
+
+7.5. Dimensionnement matériel, gestion de la mémoire et optimisation
+embarquée
+
+Afin d'éviter toute saturation de la mémoire vive (RAM) ou de l'espace de stockage lors de
+l'exécution simultanée des animations graphiques (thème Aquarium), de la mémoire tampon
+hors-ligne et des communications sécurisées HTTPS, l'architecture matérielle des 15
+boîtiers pilotes doit respecter les prérequis suivants :
+
+   ●​ Microcontrôleur cible recommandé : ESP32-S3 équipé d'au moins 8 Mo de
+      PSRAM et 8 Mo à 16 Mo de mémoire Flash (type module ESP32-S3-WROOM-1
+      N8R8 ou N16R8), garantissant une compatibilité totale avec l'écosystème logiciel
+      existant tout en conservant un réveil instantané (< 0,5 s) depuis le mode Deep Sleep.
+   ●​ Table de partitionnement Flash personnalisée : Découpage explicite de la
+      mémoire Flash en quatre zones distinctes :
+          ○​ Partition NVS : stockage persistant des identifiants Wi-Fi, du jeton API
+              (api_token), des profils utilisateurs et du thème actif.
+         ○​ Double partition applicative (OTA_0 et OTA_1) : indispensable pour
+            recevoir les mises à jour logicielles à distance en toute sécurité avec retour
+            automatique en arrière en cas d'échec.
+         ○​ Partition LittleFS (minimum 2 Mo) : dédiée à la file d'attente des douches
+            enregistrées hors-ligne et aux ressources graphiques.
+   ●​ Optimisation de la mémoire vive (RAM) et des ressources graphiques :
+         ○​ Séparation temporelle Écran / Réseau : Le module Wi-Fi et la pile de
+            chiffrement TLS sont maintenus désactivés pendant toute la durée d'affichage
+            de l'écran TFT. La mémoire RAM dédiée à l'affichage est libérée à l'extinction
+            de l'écran avant d'initialiser la connexion Wi-Fi de fin de douche.
+         ○​ Rendu graphique léger (bibliothèque LVGL) : Les éléments visuels du
+            thème Aquarium et des jauges sont générés par primitives vectorielles
+            (formes géométriques, dégradés, niveaux dynamiques calculés) ou par
+            sprites compressés stockés en Flash/PSRAM, évitant le stockage d'images
+            lourdes non compressées.
+
+8. Planning de déploiement du pilote (6 semaines) et
+indicateurs de réussite (KPI)
+8.1. Calendrier opérationnel du pilote terrain
+Le déploiement des 15 boîtiers (WM-01 à WM-15) s'organise sur une période de 6
+semaines d'exploitation réelle, précédée de 2 semaines de préparation technique et
+d'étalonnage :
+
+
+                                                                Livrables et jalons
+ Phase              Période         Actions principales
+                                                                de validation
+
+
+
+
+                                    • Assemblage et
+                                    tropicalisation des 15
+                                    unités.                     • 15 boîtiers testés et
+                                                                validés en banc
+                                                                d'essai.
+
+ Phase 0 :
+                    S-2 à S0 (2
+ Préparation &                      • Flashage du firmware
+                    semaines)
+ banc d'essai                       ESP32-S3, génération
+                                    des tokens API et           • Flotte visible et
+                                    impression des QR           opérationnelle sur
+                                    codes.                      l'interface Super-
+                                                                Admin.
+                             • Étalonnage des
+                             débitmètres et tests
+                             d'étanchéité.
+
+
+
+
+                             • Création des comptes
+                             B2B et fiches boîtiers
+                             sur la plateforme web.
+
+
+
+                             • Installation chez les
+                             testeurs (particuliers,
+                             internats, hôtels/
+                             auberges) et connexion
+                                                       • 100 % des boîtiers
+                             aux réseaux Wi-Fi /
+                                                       synchronisés.
+                             routeurs 4G.
+
+Phase 1 : Pose
+sur sites &      Semaine 1
+ligne de base
+                                                       • Consommation
+                             • Activation du suivi
+                                                       moyenne initiale
+                             sans contrainte forte
+                                                       mesurée par site.
+                             durant les premiers
+                             jours pour mesurer la
+                             consommation initiale
+                             de référence.
+                              • Usage quotidien des
+                              interfaces Clean et
+                              Aquarium sous la
+                              douche et de la
+                              plateforme web.
+
+                                                          • Rapport
+                                                          intermédiaire à S3
+                                                          (stabilité réseau et
+                                                          autonomie batterie).
+                              • Monitoring
+Phase 2 :
+                 Semaines 2   hebdomadaire depuis le
+Exploitation &
+                 à5           Super-Admin (niveau de
+suivi terrain
+                              batterie, qualité du
+                              signal Wi-Fi, remontée
+                              des sessions).              • Correctifs logiciels
+                                                          déployés à distance
+                                                          (OTA) si nécessaire.
+
+
+
+                              • Recueil à mi-parcours
+                              des premiers retours
+                              ergonomiques.
+
+
+
+                              • Diffusion du
+                              questionnaire final aux
+                              utilisateurs et aux
+                              gestionnaires
+                              d'établissements.
+
+
+                                                          • Bilan chiffré complet
+                                                          du pilote (économies
+Phase 3 :
+                                                          d'eau/énergie,
+Clôture &
+                 Semaine 6    • Récupération des          engagement, fiabilité)
+bilan
+                              boîtiers (ou prolongation   prêt pour les
+analytique
+                              sur sites volontaires).     partenaires et
+                                                          financeurs.
+
+
+
+
+                              • Export CSV global et
+                              traitement statistique
+                              des données.
+8.2. Indicateurs clés de performance (KPI) à mesurer
+À l'issue des 6 semaines, l'évaluation du pilote s'appuiera sur quatre familles d'indicateurs
+mesurés directement depuis la base de données et les retours terrain :
+
+
+ Catégorie            Indicateurs mesurés (KPI)          Objectif cible du pilote
+
+
+
+                      • Baisse moyenne du volume
+                      d'eau consommé par douche
+                      (en litres et en % par rapport
+                      à la semaine 1 / référence
+                      nationale).
+
+
+
+                                                         -15 % à -25 % de consommation
+ Impact eau &
+                                                         d'eau par douche sur les sites
+ énergie
+                      • Réduction de la durée            équipés.
+                      moyenne d'écoulement actif.
+
+
+
+
+                      • Économies cumulées en
+                      kWh et en € sur la période.
+
+
+
+                      • Taux d'activation de la
+                      plateforme web (utilisateurs
+                      connectés au moins une fois
+                      après scan du QR code).
+
+
+
+                                                         > 60 % d'activation chez les
+ Engagement &                                            résidents/particuliers et maintien
+ UX                   • Taux de rétention à S4 et        de la baisse de consommation à
+                      S6 (maintien de l'effet dans le    S6.
+                      temps).
+
+
+
+
+                      • Répartition d'usage entre le
+                      thème Clean et le thème
+                      Aquarium, et taux de
+                  complétion des séries
+                  (streaks).
+
+
+
+                  • Taux de transmission
+                  réussie des sessions vers le
+                  serveur (y compris après
+                  coupure Wi-Fi via la mémoire
+                  LittleFS).
+
+
+
+
+                                                   > 95 % des douches remontées
+ Fiabilité                                         sans perte de données et ≥ 6
+                  • Autonomie réelle de la
+ technique                                         semaines d'autonomie sans
+                  batterie mesurée sur 6
+                                                   recharge.
+                  semaines.
+
+
+
+
+                  • Absence totale de défaut
+                  d'étanchéité ou de blocage
+                  logiciel.
+
+
+
+                  • Note moyenne de
+                  satisfaction ergonomique
+                  (lisibilité écran, facilité
+                  d'installation).
+
+ Validation B2B
+ & B2C
+
+                  • Taux de gestionnaires B2B
+                  (hôtels, internats) et de
+                  particuliers prêts à conserver
+                  ou acheter le dispositif.
+
+
+
+
+9. Spécifications d'intégration API (ESP32 ↔ Serveur)
+et règles mathématiques de gamification
+9.1. Contrat d'API REST (Communication bidirectionnelle Boîtier ↔
+Backend)
+Tous les échanges entre les 15 boîtiers (WM-01 à WM-15) et le serveur central s'effectuent
+via le protocole sécurisé HTTPS (TLS 1.2+), au format application/json encodé en UTF-8.
+
+A. Authentification des requêtes boîtier
+Chaque requête émise par un ESP32 doit obligatoirement inclure les deux en-têtes HTTP
+suivants :
+
+HTTP
+
+  None‎
+  X-Device-ID: WM-04
+  Authorization: Bearer wm_live_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c
+  Content-Type: application/json
+
+Le serveur vérifie que le jeton correspond bien au device_id déclaré avant tout traitement.
+
+B. Endpoint 1 — Envoi d'une session de douche (POST /api/v1/sessions)
+Appelé par l'ESP32 dès la clôture d'une session (fin du délai de pause savonnage) ou lors
+du vidage de la file d'attente hors-ligne (LittleFS).
+
+Exemple de requête JSON envoyée par l'ESP32 :
+
+JSON
+
+  None‎
+  {
+      "session_uuid": "550e8400-e29b-41d4-a716-446655440000",
+      "device_id": "WM-04",
+      "firmware_version": "1.2.0",
+      "profile_slot": 1,
+      "profile_id": "prof_89a1b2c3",
+      "duration_active_sec": 245,
+      "duration_total_sec": 310,
+      "volume_liters": 32.4,
+      "avg_temp_c": 37.2,
+      "max_temp_c": 39.0,
+      "seconds_ago": 0,
+      "battery_pct": 84,
+      "wifi_rssi": -62
+  }
+
+Note technique : seconds_ago vaut 0 lors d'un envoi immédiat ; en cas d'envoi différé après
+coupure Wi-Fi, il indique le nombre de secondes écoulées depuis la fin réelle de la douche
+afin que le serveur reconstitue l'horodatage exact.
+Réponse JSON renvoyée par le serveur (201 Created, ou 200 OK si session_uuid déjà
+enregistré) :
+
+JSON
+
+  None‎
+  {
+       "status": "accepted",
+       "session_uuid": "550e8400-e29b-41d4-a716-446655440000",
+       "server_time_utc": "2026-12-15T20:15:30Z",
+       "config_version": 4,
+       "ota_available": false
+  }
+
+      ●​ ​
+         Dès réception d'un code 200 ou 201, l'ESP32 supprime la session de sa file d'attente
+         LittleFS.
+      ●​ Si le champ config_version renvoyé est supérieur à la version enregistrée localement
+         sur le boîtier, l'ESP32 enchaîne immédiatement avec l'Endpoint 2.
+
+C. Endpoint 2 — Synchronisation de la configuration et des profils (GET /api/v1/
+devices/{device_id}/config)
+Permet de mettre à jour à distance les profils et le thème d'affichage du boîtier sans re-
+téléverser de code.
+
+Réponse JSON renvoyée par le serveur (200 OK) :
+
+JSON
+
+  None‎
+  {
+       "device_id": "WM-04",
+       "config_version": 4,
+       "mode": "PARTICULIER",
+       "screen_theme": "AQUARIUM",
+       "pause_timeout_sec": 90,
+       "default_target_liters": 35.0,
+       "profiles": [
+          {
+              "slot": 1,
+              "profile_id": "prof_89a1b2c3",
+              "short_name": "Arthur",
+              "target_liters": 35.0,
+              "screen_theme": "CLEAN"
+          },
+           {
+               "slot": 2,
+               "profile_id": "prof_45d6e7f8",
+               "short_name": "Leo",
+               "target_liters": 30.0,
+               "screen_theme": "AQUARIUM"
+           }
+       ]
+  }
+
+Contraintes d'affichage embarqué : maximum 6 profils par boîtier et short_name limité à
+10 caractères afin de garantir une lisibilité parfaite sur l'écran TFT.
+
+D. Endpoint 3 — Signal de vie et mise à jour OTA (POST /api/v1/devices/{device_id}/
+heartbeat)
+Si aucune douche n'a été prise depuis 24 heures, l'ESP32 se réveille brièvement pour
+envoyer son niveau de batterie (battery_pct) et vérifier l'existence d'une mise à jour logicielle
+(ota_available: true, firmware_url, sha256_checksum).
+
+E. Gestion des erreurs réseau côté ESP32
+      ●​ Codes 200 / 201 : Succès → suppression de la session en mémoire Flash.
+      ●​ Code 400 (donnée malformée) : Journalisation locale et mise à l'écart de la session
+         corrompue afin de ne pas bloquer l'envoi des sessions suivantes.
+      ●​ Codes 401 / 403 (erreur d'authentification) : Arrêt des tentatives et affichage d'une
+         icône d'alerte configuration sur l'écran.
+      ●​ Codes 429 / 500 / 503 ou perte Wi-Fi : Conservation intacte dans LittleFS et
+         nouvelle tentative automatique à la session suivante (ou après délai progressif).
+
+9.2. Règles de validation des sessions et détection des anomalies
+Afin de garantir la fiabilité des statistiques et d'éviter tout biais dans la gamification, le
+backend applique les règles de filtrage suivantes à chaque session reçue :
+
+      1.​ Filtrage des micro-écoulements (rinçage, nettoyage, ouverture accidentelle) :
+              ○​ Toute session dont la durée active (duration_active_sec) est inférieure à 30
+                 secondes OU dont le volume (volume_liters) est inférieur à 3,0 litres est
+                 enregistrée en base avec l'indicateur is_valid_shower = false.
+              ○​ Ces volumes restent comptabilisés dans le compteur global d'eau de
+                 l'établissement (B2B / Super-Admin), mais sont exclus du calcul de la
+                 consommation moyenne par douche, des séries (streaks) et des gains d'XP.
+      2.​ Détection des anomalies capteurs :
+              ○​ Toute valeur aberrante (volume_liters supérieur à 400 L, ou avg_temp_c
+                 inférieure à 5 °C ou supérieure à 65 °C) déclenche automatiquement le
+                 marquage has_anomaly = true et remonte une alerte technique dans
+                 l'interface Super-Admin.
+9.3. Algorithmes exacts du moteur de gamification
+L'ensemble des calculs ci-dessous est exécuté côté serveur à chaque validation d'une
+douche réelle (is_valid_shower = true) :
+
+A. Attribution des points d'expérience (XP) et de la monnaie (Water Coins)
+   ●​ Prime de suivi régulier : +10 XP et +5 Water Coins accordés pour toute douche
+      valide enregistrée.
+   ●​ Bonus de performance écologique : Si le volume consommé est inférieur ou égal
+      à l'objectif du profil (𝑉douche ≤ 𝑉cible), l'utilisateur gagne +2 XP et +1 Water Coin par
+       litre économisé (∆𝑉 = 𝑉cible − 𝑉douche), plafonné à +50 XP et +25 Water Coins par
+      douche.
+   ●​ Bonus de série (Streak) :
+         ○​ 3 douches consécutives réussies : +10 XP supplémentaires.
+         ○​ 7 douches consécutives réussies : +25 XP supplémentaires.
+         ○​ 14 douches consécutives réussies et plus : +50 XP supplémentaires.
+
+B. Progression des niveaux de l'avatar
+Le passage au niveau supérieur suit une courbe progressive régulière définie par la
+formule :
+
+
+                              XPcumulé(𝐿) = 50 × 𝐿 × (𝐿 − 1)
+
+ Niveau de             XP cumulés              XP nécessaires pour passer au niveau
+ l'avatar              requis                  suivant
+
+
+
+ Niveau 1              0 XP                    100 XP
+
+
+
+ Niveau 2              100 XP                  200 XP
+
+
+
+ Niveau 3              300 XP                  300 XP
+
+
+
+ Niveau 4              600 XP                  400 XP
+
+
+
+ Niveau 5              1 000 XP                500 XP
+ Niveau 6               1 500 XP                600 XP
+
+
+
+C. Règles de gestion des séries (Streaks)
+   ●​ Incrémentation (+1) : Chaque douche valide dont le volume est inférieur ou égal à
+      𝑉cible.
+   ●​ Maintien sans pénalité : Si 𝑉douche dépasse l'objectif de moins de 10 % (marge de
+      tolérance), la série est conservée sans augmenter.
+   ●​ Remise à zéro (0) : Si une douche dépasse 𝑉cible de plus de 10 %, ou si aucune
+       douche n'est enregistrée pendant plus de 72 heures consécutives (tolérance week-
+       end intégrée).
+
+D. Boutique d'accessoires (Mode Ludique / Enfant)
+Les Water Coins permettent de débloquer des éléments cosmétiques enregistrés dans le
+profil (avatar_items). Le catalogue initial comprend 8 éléments répartis en 3 catégories
+(accessoires tête : lunettes de plongée, couronne de bulles, chapeau pirate ; décors
+aquarium : corail lumineux, algues, coffre au trésor ; effets : halo cyan, traînée d'étoiles),
+tarifés entre 30 et 150 Water Coins.
+
+
+10. Reprise de l'existant, environnement technique et
+modalités de livraison
+10.1. Audit et nettoyage du code existant (V1 Shanghai)
+
+Le développement ne repart pas d'une feuille blanche mais s'appuie sur la base de code
+réalisée lors du prototypage initial (V1), qui devra faire l'objet d'une refonte propre et
+rigoureuse :
+
+   ●​ Audit et tri : inventaire complet des fichiers existants afin d'identifier les composants
+      réutilisables et de supprimer l'ensemble du code mort, des pages inutilisées, des
+      dépendances obsolètes et des données simulées codées en dur (mock data).
+   ●​ Restructuration modulaire : séparation nette entre l'interface utilisateur (Frontend),
+      la logique serveur et API (Backend) et la base de données, afin de garantir un code
+      lisible, maintenable et évolutif après le pilote.
+   ●​ Connexion intégrale aux données réelles : remplacement de tous les compteurs
+      statiques par les calculs dynamiques reliés aux sessions enregistrées en base.
+
+10.2. Stack technique recommandée, hébergement et nom de domaine
+
+Afin de maîtriser les coûts d'exploitation durant le pilote de 15 boîtiers tout en garantissant
+des performances professionnelles, l'architecture cible repose sur des outils standards et
+éprouvés :
+   ●​ Frontend (Application Web responsive) : React / Next.js (ou Vite + React) avec
+      Tailwind CSS, hébergé sur Vercel ou Netlify (déploiement continu et certificat
+      sécurisé HTTPS inclus).
+   ●​ Backend & Base de données : Base de données PostgreSQL et API REST
+      hébergées sur Supabase (ou Render + PostgreSQL), offrant une gestion intégrée de
+      l'authentification, des sauvegardes automatiques et une capacité largement
+      dimensionnée pour le trafic des 15 unités.
+   ●​ Nom de domaine et propriété des accès :
+          ○​ Le nom de domaine (ex. watermirror.fr) est réservé directement par
+              l'équipe Water Mirror (coût estimé : ~10 €/an) et configuré par le développeur
+              pour pointer vers l'application (app.watermirror.fr) et l'API
+              (api.watermirror.fr).
+           ○​ L'ensemble des comptes techniques (hébergement, base de données, dépôt
+              de code) est créé au nom de l'équipe Water Mirror, le développeur
+              intervenant avec un accès collaborateur.
+
+10.3. Réalisation et intégration des ressources graphiques (Web &
+Boîtier)
+
+Aucun actif graphique animé n'étant figé à ce stade, le périmètre inclut la création et
+l'intégration de deux ensembles visuels cohérents avec la charte graphique (bleu roi
+#0D47A1 et bleu cyan #00C4FF) :
+
+   1.​ Ressources pour la plateforme Web :
+          ○​ Mascotte « Goutte d'eau » animée en format léger (Lottie ou SVG animé)
+             déclinée selon les 3 états d'humeur (rayonnante, équilibrée, fatiguée).
+          ○​ Illustrations des 8 accessoires cosmétiques de la boutique (lunettes,
+             couronne, décors aquatiques).
+   2.​ Ressources pour l'écran TFT du boîtier (ESP32-S3) :
+          ○​ Pictogrammes haute lisibilité pour le thème Clean (goutte, thermomètre,
+             chronomètre, batterie, signal Wi-Fi).
+          ○​ Éléments graphiques légers optimisés pour la mémoire du microcontrôleur
+             afin d'animer le thème Aquarium (personnage et niveau d'eau évolutif).
+
+10.4. Livrables attendus, documentation et critères de validation
+(Recette)
+
+La mission du développeur (étudiant ou prestataire) sera considérée comme achevée après
+livraison et validation des éléments suivants :
+
+   ●​ Dépôt de code source propre : code complet, commenté et versionné sur un dépôt
+      privé GitHub appartenant à l'équipe Water Mirror, accompagné d'un
+      fichier .env.example détaillant les variables de configuration.
+   ●​ Guide technique de prise en main (README.md) : documentation claire expliquant
+      comment installer le projet en local, redéployer une mise à jour, créer un compte
+      partenaire B2B ou enregistrer un nouveau boîtier.
+●​ Cession des droits : transfert intégral de la propriété intellectuelle du code source et
+   des créations graphiques à l'équipe Water Mirror.
+●​ Validation des 4 tests de recette obligatoires :
+       1.​ Test API : envoi simulé d'une douche au format JSON (POST /api/v1/
+           sessions) et vérification de la mise à jour immédiate des courbes,
+           économies (€ / kWh), XP et séries (streaks).
+       2.​ Test de synchronisation boîtier : ajout d'un profil sur le site web et vérification
+           que l'endpoint GET /api/v1/devices/{id}/config renvoie bien la
+           nouvelle liste avec un config_version incrémenté.
+       3.​ Test multi-interfaces : vérification du bon affichage sur smartphone (iOS et
+           Android) des modes Parent/Pro, Ludique/Enfant, Passage Hôtel,
+           Gestionnaire B2B et Super-Admin.
+       4.​ Test d'export : téléchargement fonctionnel du fichier CSV complet des
+           sessions depuis l'interface Super-Admin.
+Pour cette version c est peut etre abusé mais tu as capté le theme, meme si ca a pas
+vocation a etre exactement comme ca. Faire pour meilleur expérience utilisateur?
+
