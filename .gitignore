@@ -1,6 +1,10 @@
+.next/
 node_modules/
 .env*
 !.env.example
+device-secrets-*.csv
+.pgsock.mjs
+*.tsbuildinfo
+next-env.d.ts
 .vercel/
 .DS_Store
-*.log

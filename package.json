@@ -1,17 +1,38 @@
 {
   "name": "water-mirror",
-  "version": "0.2.0",
+  "version": "2.0.0-pilot",
   "private": true,
   "type": "module",
-  "description": "Water Mirror — smart shower tracker (ESP32) and family web app",
+  "description": "Water Mirror — plateforme pilote (15 boîtiers) : API boîtier, espaces utilisateur, B2B et super-admin",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local scripts/dev-server.js",
-    "seed": "node --env-file-if-exists=.env.local scripts/seed.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "devices:provision": "tsx scripts/provision-devices.ts",
+    "simulate": "tsx scripts/simulate-device.ts",
+    "db:dev": "tsx scripts/dev-db.ts"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0"
+    "next": "^16.5.3",
+    "postgres": "^3.4.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   }
 }
