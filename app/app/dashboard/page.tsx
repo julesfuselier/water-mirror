@@ -108,7 +108,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           </div>
           <Link className="mascot-zone" href="/app/companion" aria-label="Voir Goutti, ton compagnon">
             <span className="bubble">{companionMessage(last.volume_liters, last.target_liters ?? target, prevAvg)}</span>
-            <Mascot mood={mood} crowned={(me?.streak_count ?? 0) >= 7} height={130} />
+            <Mascot mood={mood} equipped={me} height={130} />
           </Link>
         </section>
       ) : (

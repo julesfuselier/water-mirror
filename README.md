@@ -7,9 +7,9 @@ Ce dépôt suit le cahier des charges de la **phase pilote (15 boîtiers WM-01 �
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 1 | Schéma de données, règles de calcul et de jeu, API boîtier (sessions, config, heartbeat/OTA), scripts de provisioning et simulateur | ✅ |
-| 2 | Comptes (Supabase Auth), appairage QR / code, espace utilisateur (tableau de bord, compagnon, famille, impact, boîtier) | à venir |
+| 2 | Comptes (Supabase Auth), appairage QR / code, espace utilisateur (tableau de bord, compagnon, famille, impact, boîtier) | ✅ |
 | 3 | Mode hôtel (`/guest/:device_id`), accès résidents d'internat, espace B2B, administration de la flotte et export CSV | ✅ |
-| 4 | Mode Ludique (enfants), boutique d'accessoires, vitrine, pages installation et mentions légales, recette | à venir |
+| 4 | Mode Ludique (enfants), boutique d'accessoires, vitrine, pages installation et mentions légales, recette | ✅ |
 
 L'ancien site (démo statique en ligne sur https://water-mirror.vercel.app) est conservé dans `legacy/`.
 
@@ -44,7 +44,7 @@ Toutes ces constantes sont dans la table `settings` et modifiables sans redéplo
 
 ```bash
 npm install
-npm test                     # 32 tests, aucune base nécessaire
+npm test                     # 82 tests, aucune base nécessaire
 
 npm run db:dev               # terminal 1 : Postgres en mémoire (PGlite)
 export DATABASE_URL=postgres://postgres@127.0.0.1:5433/postgres

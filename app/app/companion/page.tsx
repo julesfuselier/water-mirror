@@ -75,7 +75,7 @@ export default async function CompanionPage({ searchParams }: { searchParams: Se
 
       <section className="card stage" aria-labelledby="mood-title">
         <div className="stage-mascot">
-          <Mascot mood={mood} crowned={profile.streak_count >= 7} height={ludique ? 220 : 190} />
+          <Mascot mood={mood} equipped={profile} height={ludique ? 220 : 190} />
         </div>
         <div className="stage-text">
           <p className="bubble stage-bubble">{message}</p>
@@ -83,7 +83,6 @@ export default async function CompanionPage({ searchParams }: { searchParams: Se
             Humeur : {mood ? MOOD_LABEL[mood] : 'en attente de ta première douche'}
           </h2>
           {mood ? <p className="secondary">{MOOD_TEXT[mood]}</p> : null}
-          {profile.streak_count >= 7 ? <p className="caption">Couronne gagnée : série d’au moins 7 douches sous l’objectif.</p> : null}
         </div>
       </section>
 

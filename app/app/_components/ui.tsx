@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import type { AvatarMood } from '@/lib/domain/gamification';
+import type { ReactNode } from 'react';
+import { Goutti } from '@/components/goutti';
 import { Icon } from '@/components/icon';
+import { equippedFrom } from '@/lib/domain/shop';
 import './user-space.css';
 
 export { param, type SearchParams } from '@/app/(auth)/auth-card';
@@ -16,7 +19,7 @@ export function NoHome({ title }: { title: string }) {
       </header>
       <div className="card empty-state">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/goutti/neutre.webp" alt="" width={70} height={100} style={{ width: 70 }} />
+        <Goutti size={64} label="" />
         <h2 className="title-2">Aucun boîtier relié pour l’instant</h2>
         <p className="secondary">Relie ton boîtier Water Mirror avec le code affiché sur son écran, ou rejoins le foyer d’un proche avec le même code.</p>
         <Link className="btn btn-brand" href="/app/device/pair">
@@ -44,29 +47,28 @@ export function FormFeedback({ error, ok }: { error?: string; ok?: string }) {
   return null;
 }
 
-const MOOD_IMAGE: Record<AvatarMood | 'NEUTRE' | 'COURONNE', { src: string; w: number }> = {
-  RAYONNANTE: { src: '/img/goutti/rayonnante.webp', w: 341 },
-  EQUILIBREE: { src: '/img/goutti/equilibree.webp', w: 312 },
-  FATIGUEE: { src: '/img/goutti/fatiguee.webp', w: 245 },
-  NEUTRE: { src: '/img/goutti/neutre.webp', w: 222 },
-  COURONNE: { src: '/img/goutti/couronne.webp', w: 220 },
-};
-
 export const MOOD_LABEL: Record<AvatarMood, string> = {
   RAYONNANTE: 'Rayonnante',
   EQUILIBREE: 'Équilibrée',
   FATIGUEE: 'Fatiguée',
 };
 
-/** Goutti selon l'humeur (§6.3). La couronne récompense une série d'au moins 7 douches. */
-export function Mascot({ mood, crowned = false, height = 160, className = '' }: { mood: AvatarMood | null; crowned?: boolean; height?: number; className?: string }) {
-  const key = mood === 'RAYONNANTE' && crowned ? 'COURONNE' : (mood ?? 'NEUTRE');
-  const img = MOOD_IMAGE[key];
-  const alt = mood ? `Goutti, humeur ${MOOD_LABEL[mood].toLowerCase()}` : 'Goutti';
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className={`mascot mood-${key.toLowerCase()} ${className}`} src={img.src} alt={alt} width={Math.round((img.w * height) / 320)} height={height} style={{ height }} />
-  );
+/** Goutti (mascotte de la DA d'Alexis) selon l'humeur (§6.3), avec les objets équipés en boutique. */
+export function Mascot({
+  mood,
+  equipped,
+  height = 160,
+  bubble,
+  className = '',
+}: {
+  mood: AvatarMood | null;
+  equipped?: { avatar_items: string[]; avatar_equipped: string[] } | null;
+  height?: number;
+  bubble?: ReactNode;
+  className?: string;
+}) {
+  const eq = equipped ? equippedFrom(equipped.avatar_equipped, equipped.avatar_items) : { wearable: null, decor: null };
+  return <Goutti mood={mood} wearable={eq.wearable} decor={eq.decor} size={Math.round(height * 0.62)} bubble={bubble} className={className} />;
 }
 
 /** Barre de progression accessible. */

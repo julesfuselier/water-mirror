@@ -37,6 +37,8 @@ export interface HouseholdProfile {
   coins: number;
   streak_count: number;
   best_streak: number;
+  avatar_items: string[];
+  avatar_equipped: string[];
   user_id: string | null;
   created_at: Date;
 }
@@ -72,7 +74,7 @@ export async function loadHousehold(db: Db, account: Account): Promise<Household
     await db.query<Record<string, unknown>>(
       `select p.profile_id, p.device_id, p.slot, p.display_name, p.short_name, p.role, p.interface_mode, p.target_liters,
               coalesce(p.target_liters, d.default_target_liters) as effective_target,
-              p.xp, p.coins, p.streak_count, p.best_streak, p.user_id, p.created_at
+              p.xp, p.coins, p.streak_count, p.best_streak, p.avatar_items, p.avatar_equipped, p.user_id, p.created_at
          from profiles p join devices d on d.device_id = p.device_id
         where d.site_id = $1 and p.is_active
         order by p.device_id, p.slot nulls last, p.created_at`,
