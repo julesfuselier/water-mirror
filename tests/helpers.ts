@@ -29,12 +29,12 @@ export async function freshDb(): Promise<{ db: Db; pg: PGlite }> {
 export const TOKENS: Record<string, string> = {};
 
 /** Creates a device with a known token (and optionally a site). */
-export async function addDevice(db: Db, id: string, opts: { mode?: string; siteId?: string | null } = {}) {
+export async function addDevice(db: Db, id: string, opts: { mode?: string; siteId?: string | null; pairingCode?: string } = {}) {
   const token = `wm_live_${id.replace('-', '').toLowerCase().padEnd(32, '0')}`;
   TOKENS[id] = token;
   await db.query(
     `insert into devices (device_id, api_token_hash, pairing_code, mode, site_id) values ($1, $2, $3, $4, $5)`,
-    [id, hashToken(token), `P${id.slice(3)}AAA`.slice(0, 6).toUpperCase(), opts.mode ?? 'PARTICULIER', opts.siteId ?? null],
+    [id, hashToken(token), opts.pairingCode ?? `P${id.slice(3)}AAA`.slice(0, 6).toUpperCase(), opts.mode ?? 'PARTICULIER', opts.siteId ?? null],
   );
   return token;
 }

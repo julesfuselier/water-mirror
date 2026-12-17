@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import postgres from 'postgres';
 
-const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+const url = process.env.SUPABASE_DB_URL ?? process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is missing');
 const sql = postgres(url, { prepare: false, max: 1, onnotice: () => {} });
 

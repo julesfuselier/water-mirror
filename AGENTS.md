@@ -9,3 +9,12 @@
 - Schéma = migrations SQL numérotées dans `supabase/migrations/`. Ne jamais modifier une migration déjà appliquée : en ajouter une.
 - Tests : `npm test` (PGlite en mémoire, aucune base requise). `npm run typecheck` et `npm run build` doivent passer avant un push.
 - Interface en français. Design : DA d'Alexis (cyan #01dfea, bleu #229af1, Inter, mascotte Goutti), voir `legacy/public/assets/css/app.css`.
+
+## Espaces web (phases 2–4)
+
+- Auth : Supabase Auth via `@supabase/ssr` (cookies, `proxy.ts`), uniquement pour l'identité. Rôle et site dans la table `accounts` (`MEMBER` foyer, `MANAGER` établissement, `ADMIN` équipe). Côté serveur : `requireAccount(roles?)` dans les pages, `accountOrThrow(roles?)` dans les routes et actions. En test : `setAuthResolver()`.
+- Les pages lisent la base côté serveur (Server Components) et filtrent **toujours** par le site / les boîtiers / le profil de l'utilisateur. Jamais de client Supabase pour les données.
+- Agrégats partagés : `lib/server/stats.ts` (`showers(db, scope)`, `summarize`, `dailySeries`). Formatage : `lib/format.ts`. Appairage : `lib/server/pairing.ts`.
+- Gabarit : `components/app-shell.tsx` (liens par espace), icônes `components/icon.tsx`. Styles communs dans `app/globals.css` (repris du site historique) ; les styles propres à une page vont dans un fichier `.css` à côté de la page, importé par elle.
+- Formulaires : Server Actions + redirection avec `?error=` (fonctionnent sans JavaScript). Composants client seulement pour l'interactif (graphiques, animations).
+- Variables : `SUPABASE_DB_URL` (Postgres Supabase, pooler 6543), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `APP_URL`.
