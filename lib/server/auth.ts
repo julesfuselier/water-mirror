@@ -25,6 +25,10 @@ export interface Account {
 type Resolver = () => Promise<AuthUser | null>;
 
 async function supabaseResolver(): Promise<AuthUser | null> {
+  // Local development only (screenshots, local DB): a fixed user, never honoured in production builds.
+  if (process.env.NODE_ENV !== 'production' && process.env.WM_DEV_USER_ID) {
+    return { id: process.env.WM_DEV_USER_ID, email: process.env.WM_DEV_USER_EMAIL ?? 'dev@example.com' };
+  }
   const { createSupabaseServerClient } = await import('./supabase');
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
