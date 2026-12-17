@@ -148,21 +148,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </div>
       </section>
 
-      <div className="grid dash-grid">
-        <section className="card">
-          <EvolutionChart series={series} target={target} />
-        </section>
-        <section className="card gauge-card" aria-labelledby="gauge-title">
-          <h2 className="headline" id="gauge-title">Objectif éco</h2>
-          <TargetGauge avg={weekAvg} target={target} reference={settings.ref_volume_l} />
-          <p className="caption gauge-note">
-            {week.length} douche{week.length > 1 ? 's' : ''} ces 7 derniers jours ·{' '}
-            <Link href="/app/family" className="link">
-              changer l’objectif
-            </Link>
-          </p>
-        </section>
-      </div>
+      {rows.length ? (
+        <div className="grid dash-grid">
+          <section className="card">
+            <EvolutionChart series={series} target={target} />
+          </section>
+          <section className="card gauge-card" aria-labelledby="gauge-title">
+            <h2 className="headline" id="gauge-title">Objectif éco</h2>
+            <TargetGauge avg={weekAvg} target={target} reference={settings.ref_volume_l} />
+            <p className="caption gauge-note">
+              {week.length} douche{week.length > 1 ? 's' : ''} ces 7 derniers jours ·{' '}
+              <Link href="/app/family" className="link">
+                changer l’objectif
+              </Link>
+            </p>
+          </section>
+        </div>
+      ) : null}
 
       <DidYouKnow facts={facts} start={dayOfYear} />
     </div>

@@ -46,6 +46,7 @@
 
 .stage-text {
     display: grid;
+    align-content: center;
     gap: 8px;
     justify-items: center;
     max-width: 46ch;

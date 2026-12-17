@@ -1226,4 +1226,4 @@ textarea.input {
 
 /* Espace utilisateur : le bouton de déconnexion tient sur une ligne en mobile */
 .profile-chip { white-space: nowrap; }
-@media (max-width: 899px) { .profile-chip { font-size: 0.8125rem; } }
+@media (max-width: 899px) { .topbar { gap: 12px; } .profile-chip { font-size: 0.8125rem; } }
