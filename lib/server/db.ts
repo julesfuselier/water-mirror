@@ -31,7 +31,8 @@ export function getDb(): Db {
   if (current) return current;
   const url = process.env.SUPABASE_DB_URL ?? process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not configured');
-  // `prepare: false` : compatible avec le pooler de Supabase (mode transaction)
-  current = fromPostgresJs(postgres(url, { prepare: false, max: 5, idle_timeout: 20 }));
+  // `prepare: false` : compatible avec le pooler de Supabase (mode transaction).
+  // DB_POOL_MAX=1 pour la base de dev PGlite, qui ne sert qu'une connexion à la fois.
+  current = fromPostgresJs(postgres(url, { prepare: false, max: Number(process.env.DB_POOL_MAX) || 5, idle_timeout: 20 }));
   return current;
 }

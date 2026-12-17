@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { signOut } from '@/app/(auth)/actions';
+import { A11yPanel } from './a11y-panel';
 import { TabBar, TopNav, type NavLink } from './nav-links';
 
 export const USER_LINKS: NavLink[] = [
@@ -35,6 +36,7 @@ export function AppShell({ links, home, userName, children }: { links: NavLink[]
           Water Mirror
         </Link>
         <TopNav links={links} />
+        <A11yPanel />
         {userName ? (
           <form action={signOut}>
             <button className="profile-chip" type="submit" title="Se déconnecter">
