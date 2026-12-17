@@ -1,0 +1,94 @@
+/* Réglages (/app/settings) */
+
+.settings {
+    max-width: 720px;
+}
+
+.settings-notice {
+    margin-bottom: 16px;
+}
+
+.settings-modes {
+    display: grid;
+    gap: 14px;
+}
+
+@media (min-width: 720px) {
+    .settings-modes {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.mode-card {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    text-align: left;
+    width: 100%;
+    border: 0;
+    transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.mode-card:active {
+    transform: scale(0.98);
+}
+
+.mode-card[aria-pressed='true'] {
+    box-shadow: var(--shadow), 0 0 0 2.5px var(--blue);
+}
+
+.mode-preview {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 110px;
+    border-radius: calc(var(--radius) - 8px);
+    background: var(--surface-2);
+}
+
+.mode-ludique .mode-preview {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(20, 200, 214, 0.35), transparent 60%),
+        radial-gradient(circle at 80% 70%, rgba(245, 165, 36, 0.3), transparent 60%),
+        radial-gradient(circle at 40% 100%, rgba(16, 185, 129, 0.3), transparent 60%),
+        var(--surface-2);
+}
+
+.mode-preview .goutti-stage {
+    padding-top: 6px;
+}
+
+.mode-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 56px;
+}
+
+.mode-bars span {
+    width: 18px;
+    border-radius: 6px;
+    background: var(--blue);
+}
+
+.mode-bars span:nth-child(1) { height: 60%; opacity: 0.5; }
+.mode-bars span:nth-child(2) { height: 100%; }
+.mode-bars span:nth-child(3) { height: 40%; opacity: 0.7; }
+
+.mode-copy {
+    display: grid;
+    gap: 4px;
+}
+
+.mode-state {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--blue);
+}
+
+.settings-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}

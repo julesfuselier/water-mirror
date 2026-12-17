@@ -1,0 +1,244 @@
+/* Espace public : barre du haut, pied de page et éléments communs (vitrine, /install, /legal). */
+
+.public-topbar {
+    justify-content: space-between;
+}
+
+.public-nav {
+    display: none;
+    gap: 4px;
+}
+
+.public-nav a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.public-nav a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.public-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.public-actions .btn-plain {
+    color: var(--text);
+}
+
+@media (max-width: 420px) {
+    .public-topbar {
+        gap: 10px;
+    }
+
+    .public-topbar .brand {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .public-actions .btn-sm {
+        padding: 0 10px;
+    }
+}
+
+@media (min-width: 900px) {
+    .public-nav {
+        display: flex;
+    }
+}
+
+.public-main {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 0 max(20px, env(safe-area-inset-left)) 40px;
+}
+
+@media (min-width: 900px) {
+    .public-main {
+        padding: 0 32px 64px;
+    }
+}
+
+.public-footer {
+    border-top: 1px solid var(--separator);
+    padding: 28px max(20px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));
+}
+
+.public-footer-inner {
+    width: min(1056px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+}
+
+.public-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+}
+
+.public-footer nav a {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    padding: 4px 0;
+}
+
+.public-footer nav a:hover {
+    color: var(--text);
+}
+
+@media (min-width: 900px) {
+    .public-footer-inner {
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 32px;
+    }
+}
+
+/* ---- shared marketing pieces (ported from the legacy site) */
+
+.eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.feature {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+}
+
+@media (min-width: 900px) {
+    .feature {
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+    }
+}
+
+.feature-copy p {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+    color: var(--text-2);
+}
+
+.feature-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    list-style: none;
+}
+
+.feature-list li {
+    padding-left: 18px;
+    position: relative;
+    color: var(--text-2);
+}
+
+.feature-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand);
+}
+
+.feature-list strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Prose pages (/install, /legal) */
+.doc-hero {
+    padding: 40px 0 8px;
+    max-width: 46rem;
+}
+
+.doc-hero p {
+    margin-top: 14px;
+    font-size: 1.125rem;
+    color: var(--text-2);
+}
+
+.doc-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.doc-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-2);
+}
+
+.doc-toc a:hover {
+    color: var(--text);
+}
+
+.prose {
+    display: grid;
+    gap: 12px;
+    color: var(--text-2);
+    max-width: 70ch;
+}
+
+.prose h3 {
+    color: var(--text);
+    margin-top: 10px;
+}
+
+.prose strong {
+    color: var(--text);
+}
+
+.prose ul {
+    display: grid;
+    gap: 8px;
+    padding-left: 1.2em;
+}
+
+.prose a,
+.link {
+    color: var(--blue);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.placeholder {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--warning) 22%, transparent);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9375em;
+}
+
+.doc-section {
+    margin-top: 44px;
+    scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+
+.doc-section > h2 {
+    margin-bottom: 16px;
+}
