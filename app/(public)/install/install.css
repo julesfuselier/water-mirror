@@ -1,0 +1,362 @@
+/* Guide d'installation (/install) */
+
+.install-title {
+    font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+}
+
+.install-steps {
+    list-style: none;
+    display: grid;
+    gap: 20px;
+    margin-top: 36px;
+}
+
+.install-step {
+    display: grid;
+    gap: 22px;
+    scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+
+@media (min-width: 900px) {
+    .install-step {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 40px;
+        align-items: center;
+        padding: 32px;
+    }
+
+    .install-step:nth-child(even) .install-art {
+        order: 2;
+    }
+}
+
+.install-art .il {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.install-copy {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+}
+
+.install-n span[aria-hidden] {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+
+.install-list {
+    display: grid;
+    gap: 10px;
+    padding-left: 1.3em;
+    color: var(--text-2);
+}
+
+.install-list li::marker {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.install-list strong {
+    color: var(--text);
+}
+
+.install-tip {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--blue) 10%, transparent);
+    font-size: 0.9375rem;
+}
+
+.install-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.mono {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.install-faq {
+    display: grid;
+    padding-block: 6px;
+}
+
+.install-faq details {
+    border-bottom: 1px solid var(--separator);
+}
+
+.install-faq details:last-child {
+    border-bottom: 0;
+}
+
+.install-faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0;
+    min-height: 48px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.install-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.install-faq summary::after {
+    content: '+';
+    color: var(--blue);
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform 0.3s var(--ease-out);
+}
+
+.install-faq details[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.install-faq details p {
+    padding: 0 0 16px;
+    color: var(--text-2);
+}
+
+/* ---- illustrations: colours follow the theme */
+
+.il {
+    --il-device: #1b1f25;
+}
+
+.il text {
+    font-family: inherit;
+}
+
+.il-bg,
+.il-wall {
+    fill: var(--surface-2);
+}
+
+.il-tile {
+    stroke: var(--separator);
+    stroke-width: 2;
+    fill: none;
+}
+
+.il-metal {
+    fill: #c9d2dc;
+    stroke: #9aa6b2;
+    stroke-width: 1.5;
+}
+
+.il-knob {
+    fill: #dfe5eb;
+    stroke: #9aa6b2;
+    stroke-width: 1.5;
+}
+
+.il-device {
+    fill: var(--il-device);
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 1.5;
+}
+
+:root[data-theme='dark'] .il {
+    --il-device: #2b3139;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme='auto'] .il {
+        --il-device: #2b3139;
+    }
+}
+
+.il-screen {
+    fill: #05080b;
+}
+
+.il-accent {
+    fill: var(--blue);
+}
+
+.il-hose {
+    stroke: #aab4bf;
+    stroke-width: 9;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.il-cable {
+    stroke: #3a4048;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+}
+
+.il-arrow {
+    stroke: var(--blue);
+    stroke-width: 3;
+    fill: none;
+    stroke-dasharray: 6 6;
+}
+
+.il-arrow-head {
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.il-screen-text {
+    fill: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.il-screen-small {
+    fill: rgba(255, 255, 255, 0.7);
+    font-size: 7px;
+}
+
+.il-screen-code {
+    fill: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.il-qr rect {
+    fill: #fff;
+}
+
+.il-qr path {
+    fill: #05080b;
+}
+
+.il-wifi {
+    stroke: rgba(255, 255, 255, 0.5);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.il-wifi circle {
+    fill: rgba(255, 255, 255, 0.5);
+    stroke: none;
+}
+
+.il-wifi-on {
+    stroke: var(--cyan);
+}
+
+.il-wifi-on circle {
+    fill: var(--cyan);
+}
+
+.il-waves {
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.il-phone {
+    fill: #20252c;
+}
+
+.il-phone-screen {
+    fill: var(--surface);
+}
+
+.il-phone-notch {
+    fill: #20252c;
+}
+
+.il-phone-title {
+    fill: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.il-row {
+    fill: var(--surface-2);
+}
+
+.il-row-on {
+    fill: var(--blue);
+}
+
+.il-row-text {
+    fill: var(--text-2);
+    font-size: 8.5px;
+    font-weight: 500;
+}
+
+.il-row-text-on {
+    fill: #fff;
+    font-weight: 700;
+}
+
+.il-strong {
+    fill: var(--text);
+    font-weight: 600;
+}
+
+.il-field {
+    fill: var(--surface-2);
+    stroke: var(--separator);
+}
+
+.il-button {
+    fill: var(--blue);
+}
+
+.il-button-text {
+    fill: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.il-code {
+    fill: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.il-url {
+    fill: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.il-check {
+    stroke: var(--success);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+.il-cloud {
+    fill: var(--surface);
+    stroke: var(--blue);
+    stroke-width: 2.5;
+}
+
+.il-drops path {
+    fill: color-mix(in srgb, var(--cyan) 60%, transparent);
+}

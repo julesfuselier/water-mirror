@@ -1,0 +1,187 @@
+/* Goutti : mascotte + humeur + accessoires (components/goutti.tsx) */
+
+.goutti {
+    --goutti-size: 160px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.goutti-stage {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    padding-top: calc(var(--goutti-size) * 0.12); /* room for a crown */
+}
+
+.goutti--decor .goutti-stage {
+    width: calc(var(--goutti-size) * 1.55);
+    aspect-ratio: 3 / 4;
+    padding: calc(var(--goutti-size) * 0.18) 0 calc(var(--goutti-size) * 0.1);
+    border-radius: calc(var(--radius) + 4px);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    isolation: isolate;
+}
+
+.goutti-decor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    user-select: none;
+}
+
+.goutti-figure {
+    position: relative;
+    width: var(--goutti-size);
+    aspect-ratio: 561 / 720;
+    transform-origin: 50% 100%;
+}
+
+.goutti-body {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 10px 18px rgba(34, 154, 241, 0.18));
+}
+
+.goutti--decor .goutti-body {
+    filter: drop-shadow(0 0 22px rgba(1, 223, 234, 0.35));
+}
+
+/* ---- wearables, in % of Goutti's picture */
+
+.gi {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+}
+
+.gi-bonnet {
+    z-index: 2;
+    left: 18%;
+    top: -3%;
+    width: 68%;
+}
+
+.gi-lunettes {
+    z-index: 2;
+    left: 16%;
+    top: 25.5%;
+    width: 68%;
+}
+
+.gi-bouee-back {
+    z-index: 0;
+    left: 18%;
+    top: 59%;
+    width: 64%;
+}
+
+.gi-bouee-front {
+    z-index: 2;
+    left: 18%;
+    top: 59%;
+    width: 64%;
+}
+
+.gi-couronne {
+    z-index: 2;
+    left: 35%;
+    top: -9%;
+    width: 36%;
+    height: auto;
+    transform: rotate(9deg);
+}
+
+.goutti-sweat {
+    position: absolute;
+    z-index: 2;
+    right: 14%;
+    top: 14%;
+    width: 9%;
+}
+
+/* ---- speech bubble */
+
+.goutti-bubble {
+    position: relative;
+    max-width: min(280px, 90vw);
+    padding: 12px 16px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.goutti-bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 0 0 4px 0;
+}
+
+/* ---- moods (CDC §6.3) */
+
+.goutti--rayonnante .goutti-figure {
+    animation: goutti-bounce 2.4s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.goutti--rayonnante .goutti-body {
+    filter: drop-shadow(0 0 20px rgba(1, 223, 234, 0.55));
+}
+
+.goutti--equilibree .goutti-figure {
+    animation: goutti-breathe 4s ease-in-out infinite;
+}
+
+.goutti--fatiguee .goutti-figure {
+    transform: scale(0.9);
+    animation: goutti-sway 6s ease-in-out infinite;
+}
+
+.goutti--fatiguee .goutti-body {
+    filter: saturate(0.55) brightness(0.97);
+}
+
+@keyframes goutti-bounce {
+    0%, 60%, 100% { transform: translateY(0) scale(1, 1); }
+    20% { transform: translateY(-7%) scale(0.97, 1.03); }
+    40% { transform: translateY(0) scale(1.03, 0.97); }
+}
+
+@keyframes goutti-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02, 0.985); }
+}
+
+@keyframes goutti-sway {
+    0%, 100% { transform: scale(0.9) rotate(-2deg); }
+    50% { transform: scale(0.9, 0.88) rotate(2deg); }
+}
+
+/* No looping motion when the user asked for less movement */
+@media (prefers-reduced-motion: reduce) {
+    .goutti-figure {
+        animation: none !important;
+    }
+}
+
+:root[data-motion='reduce'] .goutti-figure {
+    animation: none !important;
+}

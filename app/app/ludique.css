@@ -1,0 +1,155 @@
+/* Habillage « Mode Ludique / Enfant » de l'espace /app (CDC §5.3) : touches turquoise, émeraude
+   et ambre, formes plus rondes, cibles tactiles plus grandes, bulles de dialogue.
+   Actif quand le profil de l'utilisateur connecté est en interface_mode = 'LUDIQUE'
+   (attribut data-interface="ludique" posé par app/app/layout.tsx). Le mode Pro garde le style par défaut. */
+
+[data-interface='ludique'] {
+    --turquoise: #14c8d6;
+    --emerald: #10b981;
+    --amber: #f5a524;
+    /* text-safe variants (contrast ≥ 4.5:1 with white) */
+    --blue: #0f766e;
+    --brand: linear-gradient(135deg, #0e7c86, #047857);
+    --radius: 30px;
+    --radius-sm: 20px;
+    --tabbar-h: 74px;
+
+    min-height: 100dvh;
+    background:
+        radial-gradient(48vmax 36vmax at 0% 0%, rgba(20, 200, 214, 0.16), transparent 62%),
+        radial-gradient(40vmax 32vmax at 100% 30%, rgba(245, 165, 36, 0.13), transparent 60%),
+        radial-gradient(52vmax 40vmax at 30% 110%, rgba(16, 185, 129, 0.15), transparent 60%);
+}
+
+:root[data-theme='dark'] [data-interface='ludique'] {
+    --blue: #2dd4bf;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme='auto'] [data-interface='ludique'] {
+        --blue: #2dd4bf;
+    }
+}
+
+/* Rounder, chunkier type */
+[data-interface='ludique'] :is(.display, .title-1, .title-2) {
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+
+/* Larger touch targets */
+[data-interface='ludique'] .btn {
+    height: 54px;
+    padding: 0 26px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+[data-interface='ludique'] .btn-sm {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 0.9375rem;
+}
+
+[data-interface='ludique'] .btn:active {
+    transform: scale(0.94);
+}
+
+[data-interface='ludique'] .input {
+    min-height: 54px;
+    border-radius: var(--radius-sm);
+}
+
+[data-interface='ludique'] .card {
+    box-shadow: var(--shadow), 0 0 0 2px color-mix(in srgb, var(--turquoise) 22%, transparent);
+}
+
+[data-interface='ludique'] .card-brand {
+    box-shadow: 0 20px 50px rgba(16, 185, 129, 0.28);
+}
+
+[data-interface='ludique'] .badge {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+}
+
+[data-interface='ludique'] .badge-brand {
+    background: color-mix(in srgb, var(--amber) 22%, transparent);
+    color: var(--text);
+}
+
+[data-interface='ludique'] .progress {
+    height: 14px;
+}
+
+[data-interface='ludique'] .progress > span {
+    background: linear-gradient(90deg, var(--turquoise), var(--emerald));
+}
+
+/* Navigation: bigger icons and labels, emerald highlight */
+[data-interface='ludique'] .tabbar a {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+[data-interface='ludique'] .tabbar svg {
+    width: 28px;
+    height: 28px;
+}
+
+[data-interface='ludique'] .tabbar a[aria-current='page'] {
+    color: var(--blue);
+}
+
+[data-interface='ludique'] .topnav a {
+    padding: 9px 16px;
+}
+
+[data-interface='ludique'] .topnav a[aria-current='page'] {
+    background: color-mix(in srgb, var(--turquoise) 18%, transparent);
+}
+
+/* Speech bubbles with a tail (Goutti talks) */
+[data-interface='ludique'] .bubble,
+[data-interface='ludique'] .goutti-bubble {
+    padding: 14px 18px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--amber) 18%, var(--surface));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 45%, transparent);
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+[data-interface='ludique'] .bubble::after {
+    content: '';
+    position: absolute;
+    left: 28px;
+    bottom: -9px;
+    width: 18px;
+    height: 18px;
+    background: inherit;
+    box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--amber) 45%, transparent);
+    transform: rotate(45deg);
+    border-radius: 0 0 5px 0;
+}
+
+[data-interface='ludique'] .goutti-bubble::after {
+    box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--amber) 45%, transparent);
+}
+
+/* Goutti a little bigger wherever it appears */
+[data-interface='ludique'] .mascot {
+    height: 200px;
+}
+
+/* In dark mode the accent turns light turquoise: text on it goes dark to stay readable */
+:root[data-theme='dark'] [data-interface='ludique'] :is(.btn-primary, .shop-profiles a[aria-current='page']) {
+    color: #042f2b;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme='auto'] [data-interface='ludique'] :is(.btn-primary, .shop-profiles a[aria-current='page']) {
+        color: #042f2b;
+    }
+}

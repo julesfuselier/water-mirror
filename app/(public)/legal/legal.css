@@ -1,0 +1,83 @@
+/* Informations légales (/legal) */
+
+.legal-intro {
+    margin-bottom: 16px;
+}
+
+.legal-table-wrap {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.legal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    min-width: 680px;
+}
+
+.legal-table th,
+.legal-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--separator);
+}
+
+.legal-table thead th {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+.legal-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.legal-table td {
+    color: var(--text-2);
+}
+
+.legal-table tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.legal-notes {
+    margin-top: 16px;
+}
+
+.legal .card.prose {
+    max-width: none;
+}
+
+.legal-delete {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .legal-delete {
+        grid-template-columns: 1.3fr 1fr;
+        gap: 40px;
+    }
+}
+
+.delete-form {
+    border: 1.5px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.delete-word {
+    color: var(--danger);
+    letter-spacing: 0.05em;
+}
+
+.delete-button {
+    background: var(--danger);
+    color: #fff;
+}
+
+.delete-button[aria-disabled='true'] {
+    opacity: 0.55;
+}
