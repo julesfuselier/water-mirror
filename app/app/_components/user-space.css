@@ -1,0 +1,263 @@
+/* Espace utilisateur : composants partagés (jauge, graphique, mascotte, astuces, quêtes, podium). */
+
+.card-inline {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.notice svg {
+    vertical-align: -3px;
+}
+
+/* segmented control without the sliding thumb (React state, no measuring) */
+.segmented-static button[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+:root[data-theme='dark'] .segmented-static button[aria-pressed='true'] {
+    background: #2c3037;
+}
+
+/* ---------- gauge */
+
+.gauge {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+
+.gauge > svg {
+    width: min(240px, 100%);
+    height: auto;
+    overflow: visible;
+}
+
+.gauge-track,
+.gauge-value {
+    fill: none;
+    stroke-width: 16;
+    stroke-linecap: round;
+}
+
+.gauge-track {
+    stroke: var(--surface-2);
+}
+
+.gauge-target {
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.gauge-number {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    fill: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.gauge-unit {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--text-2);
+}
+
+.gauge-caption {
+    font-size: 11px;
+    fill: var(--text-2);
+}
+
+.gauge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-2);
+    text-align: center;
+}
+
+.gauge-status.is-ok {
+    color: var(--success);
+}
+
+.gauge-status.is-over {
+    color: color-mix(in srgb, var(--warning) 70%, var(--text));
+}
+
+/* ---------- evolution chart */
+
+.evo-wrap {
+    width: 100%;
+    overflow: hidden;
+}
+
+.evo-wrap svg {
+    display: block;
+    max-width: 100%;
+}
+
+.evo-grid {
+    stroke: var(--separator);
+}
+
+.evo-tick {
+    font-size: 11px;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+}
+
+.evo-value {
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.evo-empty {
+    fill: var(--text-3);
+}
+
+.evo-target {
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.evo-target-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text);
+}
+
+.evo-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    color: var(--text-2);
+}
+
+.evo-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.evo-key {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--brand);
+}
+
+.evo-key-over {
+    background: repeating-linear-gradient(45deg, var(--warning) 0 4px, color-mix(in srgb, var(--warning) 50%, #fff) 4px 6px);
+}
+
+.evo-key-target {
+    height: 0;
+    border-radius: 0;
+    background: none;
+    border-top: 2px dashed var(--text);
+}
+
+/* ---------- tip */
+
+.tip {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.tip .grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.tip-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.tip-text {
+    margin-top: 4px;
+    min-height: 3em;
+}
+
+.tip-next {
+    margin-top: 6px;
+    margin-left: -6px;
+}
+
+/* ---------- mascot */
+
+.mascot {
+    width: auto;
+    max-width: 100%;
+}
+
+@keyframes goutti-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes goutti-sway {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: rotate(-3deg); }
+}
+
+.mood-rayonnante,
+.mood-couronne {
+    animation: goutti-bounce 2.2s var(--ease-out) infinite;
+}
+
+.mood-fatiguee {
+    animation: goutti-sway 4s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+/* ---------- members */
+
+.member {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.member .grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.member-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.link {
+    color: var(--blue);
+    font-weight: 600;
+}

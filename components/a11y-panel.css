@@ -1,0 +1,94 @@
+/* Panneau d'accessibilité : <dialog> en feuille du bas sur mobile, centré sur grand écran. */
+
+.a11y-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.a11y-dialog[open] {
+    animation: a11y-up 0.35s var(--ease-out);
+}
+
+.a11y-dialog::backdrop {
+    background: var(--scrim);
+}
+
+@keyframes a11y-up {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+.a11y-body {
+    padding: 18px 22px calc(24px + env(safe-area-inset-bottom));
+}
+
+.a11y-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.a11y-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-2);
+    display: grid;
+    place-items: center;
+}
+
+.a11y-segmented button[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+:root[data-theme='dark'] .a11y-segmented button[aria-pressed='true'] {
+    background: #2c3037;
+}
+
+.a11y-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+@media (min-width: 720px) {
+    .a11y-dialog {
+        inset: 0;
+        margin: auto;
+        width: 460px;
+        height: fit-content;
+        border-radius: 28px;
+    }
+
+    .a11y-dialog[open] {
+        animation-name: a11y-pop;
+    }
+
+    .a11y-body {
+        padding: 26px 28px;
+    }
+}
+
+@keyframes a11y-pop {
+    from { transform: scale(0.96); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}

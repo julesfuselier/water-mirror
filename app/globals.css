@@ -1223,3 +1223,7 @@ textarea.input {
 .notice { padding: 12px 14px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--text); font-size: 0.9375rem; }
 .empty-state { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 32px 16px; }
 .empty-state img { width: 96px; height: auto; }
+
+/* Espace utilisateur : le bouton de déconnexion tient sur une ligne en mobile */
+.profile-chip { white-space: nowrap; }
+@media (max-width: 899px) { .topbar { gap: 12px; } .profile-chip { font-size: 0.8125rem; } }

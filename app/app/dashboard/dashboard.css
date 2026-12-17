@@ -1,0 +1,108 @@
+/* Tableau de bord */
+
+.dashboard .hero-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+
+@media (min-width: 720px) {
+    .dashboard .hero-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px;
+    }
+}
+
+.dashboard .hero-value {
+    margin-top: 10px;
+}
+
+.dashboard .versus {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.dashboard .versus svg,
+.dashboard .versus span {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.dashboard .versus.is-good {
+    color: var(--success);
+}
+
+.dashboard .versus.is-bad {
+    color: color-mix(in srgb, var(--warning) 70%, var(--text));
+}
+
+.mascot-zone {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.mascot-zone .bubble {
+    margin-bottom: 56px;
+    border-bottom-right-radius: 6px;
+    text-align: left;
+    max-width: 260px;
+}
+
+@media (max-width: 719px) {
+    .mascot-zone .mascot {
+        height: 100px !important;
+    }
+
+    .mascot-zone .bubble {
+        margin-bottom: 40px;
+        font-size: 0.875rem;
+    }
+}
+
+.dash-grid {
+    align-items: stretch;
+}
+
+@media (min-width: 900px) {
+    .dash-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.gauge-card {
+    display: grid;
+    align-content: space-between;
+    gap: 12px;
+}
+
+.gauge-note {
+    text-align: center;
+}
+
+.welcome .secondary {
+    margin-top: 6px;
+    max-width: 52ch;
+}
+
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.welcome-btn {
+    background: #fff;
+    color: #0b5f9e;
+}
+
+.welcome-link {
+    color: #fff;
+}

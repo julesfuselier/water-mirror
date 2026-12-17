@@ -58,6 +58,15 @@ API_URL=http://localhost:3000 DEVICE_ID=WM-01 DEVICE_TOKEN=wm_live_... npm run s
 
 Options du simulateur : `--showers N`, `--offline` (douches envoyées en différé avec `seconds_ago`), `--duplicate` (renvoi réseau), `--slot 2`, `--liters 28`.
 
+Espace utilisateur sans Supabase (dev uniquement, ignoré en production) : un foyer de démonstration (4 profils, ~6 semaines de douches) et un compte fixe.
+
+```bash
+export DATABASE_URL=postgres://postgres@127.0.0.1:5433/postgres DB_POOL_MAX=1   # PGlite ne sert qu'une connexion
+export WM_DEV_USER_ID=11111111-1111-4111-8111-111111111111 WM_DEV_USER_EMAIL=moi@example.com
+npx tsx scripts/seed-household.ts
+npm run dev                  # /app/dashboard sans connexion
+```
+
 ## Mise en service du pilote
 
 1. Créer le projet Supabase, copier `.env.example` en `.env.local` et renseigner `DATABASE_URL` (pooler, port 6543).
