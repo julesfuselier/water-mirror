@@ -3,7 +3,7 @@
 
 import type { Db } from './db';
 
-export type Scope = { profileId: string } | { deviceIds: string[] } | { siteId: string } | { all: true };
+export type Scope = { profileId: string } | { profileIds: string[] } | { deviceIds: string[] } | { siteId: string } | { all: true };
 
 export interface ShowerRow {
   session_uuid: string;
@@ -29,6 +29,10 @@ function where(scope: Scope, params: unknown[]): string {
   if ('profileId' in scope) {
     params.push(scope.profileId);
     return `profile_id = $${params.length}`;
+  }
+  if ('profileIds' in scope) {
+    params.push(scope.profileIds);
+    return `profile_id = any($${params.length}::text[])`;
   }
   if ('deviceIds' in scope) {
     params.push(scope.deviceIds);
