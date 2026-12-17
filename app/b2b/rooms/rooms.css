@@ -1,0 +1,98 @@
+.pro .chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.pro .room-offline {
+    margin-left: 8px;
+}
+
+.pro .floors .rank {
+    width: 44px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    background: var(--surface-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.pro .floors .rank-1 {
+    background: color-mix(in srgb, var(--gold) 24%, transparent);
+}
+
+.pro .floors .rank-2 {
+    background: color-mix(in srgb, var(--silver) 28%, transparent);
+}
+
+.pro .floors .rank-3 {
+    background: color-mix(in srgb, var(--bronze) 24%, transparent);
+}
+
+.pro .resident-row {
+    flex-wrap: wrap;
+}
+
+.pro .resident-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: flex-start;
+}
+
+.pro .reset-pin {
+    display: grid;
+    gap: 8px;
+    justify-items: end;
+}
+
+.pro .pin-once {
+    font-size: 1.25rem;
+    letter-spacing: 0.2em;
+}
+
+.pro .resident-card {
+    align-content: start;
+}
+
+@media (max-width: 719px) {
+    .pro .floors .list-row,
+    .pro .flag-row {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    .pro .floors .grow {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .pro .floors .floor-score {
+        padding-left: 56px;
+        font-size: 0.875rem;
+    }
+
+    .pro .flag-row .grow {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    .pro .flag-row > .num {
+        margin-left: auto;
+    }
+
+    .pro .resident-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+.pro .add-resident {
+    display: grid;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--separator);
+}

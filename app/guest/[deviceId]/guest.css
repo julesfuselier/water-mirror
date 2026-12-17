@@ -1,0 +1,102 @@
+.guest {
+    width: min(480px, 100%);
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 16px;
+}
+
+.guest-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.guest-site {
+    margin-left: auto;
+    font-weight: 500;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    text-align: right;
+}
+
+.guest-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 20px;
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    text-align: center;
+}
+
+.guest-hero {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 20px 50px rgba(34, 154, 241, 0.25);
+    padding-top: 20px;
+}
+
+.guest-hero .hero-value small {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.guest-goutti {
+    width: 84px;
+    height: auto;
+}
+
+.guest-kicker {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.guest-duration {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin-top: -4px;
+}
+
+.guest-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.guest-badge-ok {
+    background: #fff;
+    color: #0b7a4b;
+}
+
+.guest-note {
+    font-size: 0.9375rem;
+    opacity: 0.92;
+}
+
+.guest-empty .guest-goutti {
+    width: 96px;
+}
+
+.guest-total {
+    font-size: 1rem;
+}
+
+.guest-total strong {
+    font-size: 1.25rem;
+}
+
+.guest-foot {
+    text-align: center;
+    padding-inline: 12px;
+}

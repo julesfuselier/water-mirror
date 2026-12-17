@@ -25,6 +25,10 @@ export interface Account {
 type Resolver = () => Promise<AuthUser | null>;
 
 async function supabaseResolver(): Promise<AuthUser | null> {
+  // Dev only: impersonate an account without Supabase (ignored in production)
+  if (process.env.NODE_ENV !== 'production' && process.env.WM_DEV_USER_ID) {
+    return { id: process.env.WM_DEV_USER_ID, email: process.env.WM_DEV_USER_EMAIL ?? 'dev@localhost' };
+  }
   const { createSupabaseServerClient } = await import('./supabase');
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
@@ -50,7 +54,7 @@ export async function currentAccount(db: Db = getDb()): Promise<Account | null> 
     'select user_id, email, display_name, role, site_id from accounts where user_id = $1',
     [user.id],
   );
-  if (existing) return existing;
+  if (existing) return acceptInvitation(db, existing);
   const displayName = (user.name ?? user.email.split('@')[0]).slice(0, 40) || 'Moi';
   const [created] = await db.query<Account>(
     `insert into accounts (user_id, email, display_name) values ($1, $2, $3)
@@ -58,7 +62,23 @@ export async function currentAccount(db: Db = getDb()): Promise<Account | null> 
      returning user_id, email, display_name, role, site_id`,
     [user.id, user.email, displayName],
   );
-  return created;
+  return acceptInvitation(db, created);
+}
+
+/** A pending invitation for this e-mail (admin, /admin/accounts) gives its role and site, once. */
+async function acceptInvitation(db: Db, account: Account): Promise<Account> {
+  const [inv] = await db.query<{ invitation_id: string; role: Role; site_id: string | null }>(
+    'select invitation_id, role, site_id from invitations where email = lower($1) and accepted_at is null',
+    [account.email],
+  );
+  if (!inv) return account;
+  const [updated] = await db.query<Account>(
+    `update accounts set role = $2, site_id = coalesce($3, site_id) where user_id = $1
+     returning user_id, email, display_name, role, site_id`,
+    [account.user_id, inv.role, inv.site_id],
+  );
+  await db.query('update invitations set accepted_at = now() where invitation_id = $1', [inv.invitation_id]);
+  return updated;
 }
 
 /** For pages: redirects to /login when signed out, to the right space when the role does not match. */

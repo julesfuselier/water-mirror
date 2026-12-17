@@ -18,3 +18,4 @@
 - Gabarit : `components/app-shell.tsx` (liens par espace), icônes `components/icon.tsx`. Styles communs dans `app/globals.css` (repris du site historique) ; les styles propres à une page vont dans un fichier `.css` à côté de la page, importé par elle.
 - Formulaires : Server Actions + redirection avec `?error=` (fonctionnent sans JavaScript). Composants client seulement pour l'interactif (graphiques, animations).
 - Variables : `SUPABASE_DB_URL` (Postgres Supabase, pooler 6543), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `APP_URL`.
+- Espaces pro (phase 3) : logique dans `lib/server/b2b.ts` (périmètre site : `proSite`, `deviceInScope`), `admin.ts` (revérifie ADMIN), `export.ts` (colonnes explicites, pseudonymes HMAC), `resident.ts` (PIN scrypt, cookie signé), `guest.ts` (fenêtre de 30 min). Secrets : `RESIDENT_SESSION_SECRET`, `EXPORT_PSEUDONYM_SECRET`.

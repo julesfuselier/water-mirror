@@ -8,7 +8,7 @@ Ce dépôt suit le cahier des charges de la **phase pilote (15 boîtiers WM-01 �
 | --- | --- | --- |
 | 1 | Schéma de données, règles de calcul et de jeu, API boîtier (sessions, config, heartbeat/OTA), scripts de provisioning et simulateur | ✅ |
 | 2 | Comptes (Supabase Auth), appairage QR / code, espace utilisateur (tableau de bord, compagnon, famille, impact, boîtier) | à venir |
-| 3 | Mode hôtel (`/guest/:device_id`), espace B2B, administration de la flotte et export CSV | à venir |
+| 3 | Mode hôtel (`/guest/:device_id`), accès résidents d'internat, espace B2B, administration de la flotte et export CSV | ✅ |
 | 4 | Mode Ludique (enfants), boutique d'accessoires, vitrine, pages installation et mentions légales, recette | à venir |
 
 L'ancien site (démo statique en ligne sur https://water-mirror.vercel.app) est conservé dans `legacy/`.
@@ -64,6 +64,27 @@ Options du simulateur : `--showers N`, `--offline` (douches envoyées en différ
 2. `npm run db:migrate`
 3. `npm run devices:provision` : crée WM-01 … WM-15 et écrit un CSV avec, pour chaque boîtier, son **jeton API** (à flasher dans l'ESP32), son **code d'appairage** et l'URL de son QR code. Les jetons ne sont stockés que hashés : ranger ce CSV en lieu sûr puis le supprimer. `--rotate WM-04` régénère le jeton d'un boîtier.
 4. Sur Vercel, ajouter `DATABASE_URL` et `APP_URL` aux variables d'environnement.
+
+## Espaces professionnels (phase 3)
+
+| Route | Accès | Contenu |
+| --- | --- | --- |
+| `/guest/WM-xx` | public (boîtier en mode HOTEL) | Dernière douche **si elle date de moins de 30 min**, badge du défi, jauge collective de l'établissement. Ni compte, ni historique. |
+| `/resident/WM-xx` | pseudo + PIN (boîtier en mode INTERNAT) | Dernière douche, série, XP, totaux du résident. PIN hashé (scrypt), 5 essais par 15 min, cookie signé 30 jours. |
+| `/b2b/overview`, `/b2b/report`, `/b2b/rooms` | `MANAGER` (son site) ou `ADMIN` (`?site=`) | Indicateurs, tendance, projection 12 mois, bilan RSE imprimable + CSV quotidien, suivi par chambre (anomalies, fuites, classement des étages), gestion des résidents. |
+| `/admin/fleet`, `/admin/accounts`, `/admin/export` | `ADMIN` | Flotte (en ligne < 26 h, batterie, Wi-Fi, mode, OTA, changement d'occupant), sites et accès, export CSV/Excel anonymisé (`/api/admin/export`). |
+
+**Premier compte admin** : créer son compte sur `/register`, se connecter une fois, puis dans l'éditeur SQL de Supabase :
+
+```sql
+update accounts set role = 'ADMIN' where email = 'prenom@watermirror.fr';
+```
+
+**Créer un compte partenaire B2B** : `/admin/accounts` → « Nouveau site partenaire » (nom, type, ville, tarifs facultatifs) → « Rattacher un boîtier » (le mode du boîtier suit le type du site) → « Donner un accès » avec l'e-mail du gérant. S'il a déjà un compte, l'accès est immédiat ; sinon, lui envoyer le lien d'inscription affiché (`/register?email=…`) : rôle et site lui sont attribués à sa première connexion (table `invitations`).
+
+**Résidents d'internat** : le gestionnaire les ajoute dans `/b2b/rooms` (pseudo, bouton, PIN facultatif) ; le PIN généré n'est affiché qu'une fois.
+
+**Développement local sans Supabase Auth** : `WM_DEV_USER_ID=<uuid> WM_DEV_USER_EMAIL=… npm run dev` connecte d'office ce compte (ignoré quand `NODE_ENV=production`).
 
 ## API boîtier
 

@@ -1,0 +1,14 @@
+.pro .formats {
+    border: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.pro .formats .check {
+    flex-wrap: wrap;
+}
+
+
+.pro .dico th {
+    white-space: nowrap;
+}
