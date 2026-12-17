@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 const db = await PGlite.create();
-const server = new PGLiteSocketServer({ db, port: 5433, host: '127.0.0.1' });
+const port = Number(process.env.DEV_DB_PORT ?? 5433);
+const server = new PGLiteSocketServer({ db, port, host: '127.0.0.1' });
 await server.start();
-console.log('Postgres de dev (PGlite, en mémoire) sur postgres://postgres@127.0.0.1:5433/postgres');
+console.log(`Postgres de dev (PGlite, en mémoire) sur postgres://postgres@127.0.0.1:${port}/postgres`);
